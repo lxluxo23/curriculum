@@ -12,7 +12,7 @@ interface Entry {
 const Donut = lazy(() => import('./secret/Donut'));
 
 const AUTO_CMD = 'neofetch';
-const donutSize = () => (window.matchMedia('(max-width: 640px)').matches ? 130 : 250);
+const donutSize = () => (window.matchMedia('(max-width: 640px)').matches ? 96 : 220);
 const PROMPT = '~ $';
 
 /** The site's single terminal: a warm app window that types its own first command. */

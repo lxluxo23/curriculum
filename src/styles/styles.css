@@ -1148,7 +1148,13 @@ footer .fine {
 }
 @media (max-width: 640px) {
   .neo {
-    gap: 10px;
+    gap: 8px;
+  }
+  .neo-info {
+    font-size: 0.7rem;
+  }
+  .neo-info .ln {
+    white-space: nowrap;
   }
 }
 
