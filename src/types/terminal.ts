@@ -49,10 +49,10 @@ export interface SkillInfo {
     user: "Luis Esteban Céspedes Sepulveda",
     host: "Portfolio",
     os: "PortfolioOS",
-    kernel: "Full Stack Developer",
-    uptime: "3 years of experience",
-    role: "Backend-oriented Full Stack Developer",
-    focus: "Backend Development & System Architecture",
+    kernel: "Software Engineer · AI / Cloud + Full Stack",
+    uptime: "4+ years (now @ NTT DATA · LATAM)",
+    role: "Software Engineer · AI / Cloud + Full Stack",
+    focus: "AI agents, multi-cloud backends, system architecture",
     shell: "/usr/bin/fullstack",
     terminal: "VS Code",
     skills: {
@@ -82,8 +82,10 @@ export interface SkillInfo {
         { name: 'GitHub Actions' }
       ],
       cloud: [
+        { name: 'AWS', details: 'Lambda, Bedrock' },
+        { name: 'Google Cloud', details: 'Run, Functions' },
         { name: 'Railway' },
-        // { name: 'AWS', details: 'EC2' },
+        { name: 'Huawei Cloud' },
         { name: 'VPN', details: 'WireGuard' }
       ],
       mobile: [

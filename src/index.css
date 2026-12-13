@@ -2,14 +2,476 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =================================================================
+   THEME ENGINE — data-theme on <html> swaps the palette
+   ================================================================= */
+
+:root,
+:root[data-theme="phosphor"] {
+  --bg-deep: #050805;
+  --bg: #0a0e0a;
+  --bg-soft: #0f1810;
+  --bg-panel: rgba(10, 22, 12, 0.85);
+  --header-bg: rgba(5, 8, 5, 0.85);
+  --badge-tint: rgba(0, 255, 136, 0.07);
+  --fg: #00ff88;
+  --fg-bright: #6effb3;
+  --fg-dim: #00cc6a;
+  --fg-darker: #007a3f;
+  --fg-faint: rgba(0, 255, 136, 0.35);
+  --amber: #ffaa00;
+  --amber-dim: #cc8800;
+  --amber-glow: rgba(255, 170, 0, 0.5);
+  --danger: #ff4040;
+  --warn: #ffd700;
+  --magenta: #ff2090;
+  --border: #1a3a1a;
+  --border-bright: #2a5a2a;
+  --border-glow: rgba(0, 255, 136, 0.4);
+  --polka-color: 0, 255, 136;
+  --scanline-color: 0, 0, 0;
+  --scanline-opacity: 0.15;
+  --flicker-opacity: 0.27;
+  --crt-intensity: 1;
+}
+
+:root[data-theme="amber"] {
+  --bg-deep: #0a0805;
+  --bg: #100c08;
+  --bg-soft: #181308;
+  --bg-panel: rgba(20, 15, 5, 0.85);
+  --header-bg: rgba(10, 8, 5, 0.85);
+  --badge-tint: rgba(255, 184, 108, 0.08);
+  --fg: #ffb86c;
+  --fg-bright: #ffd29a;
+  --fg-dim: #d99a4a;
+  --fg-darker: #8a5e25;
+  --fg-faint: rgba(255, 184, 108, 0.35);
+  --amber: #fcd34d;
+  --amber-dim: #c29a2a;
+  --amber-glow: rgba(252, 211, 77, 0.5);
+  --danger: #ff5050;
+  --warn: #ffd700;
+  --magenta: #ff80b8;
+  --border: #3a2a10;
+  --border-bright: #5a3e1a;
+  --border-glow: rgba(255, 184, 108, 0.35);
+  --polka-color: 255, 184, 108;
+  --scanline-color: 0, 0, 0;
+  --scanline-opacity: 0.13;
+  --flicker-opacity: 0.22;
+  --crt-intensity: 1;
+}
+
+:root[data-theme="muted"] {
+  --bg-deep: #0c1112;
+  --bg: #14181a;
+  --bg-soft: #1a2025;
+  --bg-panel: rgba(20, 30, 30, 0.8);
+  --header-bg: rgba(12, 17, 18, 0.85);
+  --badge-tint: rgba(141, 184, 164, 0.07);
+  --fg: #8db8a4;
+  --fg-bright: #afd4c0;
+  --fg-dim: #6b9080;
+  --fg-darker: #475c54;
+  --fg-faint: rgba(141, 184, 164, 0.25);
+  --amber: #c4a47c;
+  --amber-dim: #9a8060;
+  --amber-glow: rgba(196, 164, 124, 0.3);
+  --danger: #d97070;
+  --warn: #c4a47c;
+  --magenta: #b67ba1;
+  --border: #2a3a30;
+  --border-bright: #3d4e44;
+  --border-glow: rgba(141, 184, 164, 0.2);
+  --polka-color: 141, 184, 164;
+  --scanline-color: 0, 0, 0;
+  --scanline-opacity: 0.06;
+  --flicker-opacity: 0.10;
+  --crt-intensity: 0.6;
+}
+
+:root[data-theme="blue"] {
+  --bg-deep: #050a0e;
+  --bg: #0a1218;
+  --bg-soft: #0f1c26;
+  --bg-panel: rgba(15, 28, 38, 0.85);
+  --header-bg: rgba(5, 10, 14, 0.85);
+  --badge-tint: rgba(122, 208, 232, 0.07);
+  --fg: #7ad0e8;
+  --fg-bright: #b0e5f5;
+  --fg-dim: #50a8c8;
+  --fg-darker: #28607a;
+  --fg-faint: rgba(122, 208, 232, 0.3);
+  --amber: #ffaa00;
+  --amber-dim: #cc8800;
+  --amber-glow: rgba(255, 170, 0, 0.45);
+  --danger: #ff5070;
+  --warn: #ffd700;
+  --magenta: #ff70a0;
+  --border: #1a3040;
+  --border-bright: #284866;
+  --border-glow: rgba(122, 208, 232, 0.3);
+  --polka-color: 122, 208, 232;
+  --scanline-color: 0, 0, 0;
+  --scanline-opacity: 0.12;
+  --flicker-opacity: 0.20;
+  --crt-intensity: 1;
+}
+
+:root[data-theme="paper"] {
+  --bg-deep: #ebe6d6;
+  --bg: #f5f2e8;
+  --bg-soft: #ede8d8;
+  --bg-panel: rgba(245, 242, 232, 0.92);
+  --header-bg: rgba(245, 242, 232, 0.92);
+  --badge-tint: rgba(26, 58, 26, 0.05);
+  --fg: #1a3a1a;
+  --fg-bright: #0c2410;
+  --fg-dim: #355535;
+  --fg-darker: #6a7c5a;
+  --fg-faint: rgba(26, 58, 26, 0.25);
+  --amber: #a85020;
+  --amber-dim: #7a3818;
+  --amber-glow: rgba(168, 80, 32, 0.3);
+  --danger: #a83030;
+  --warn: #a06010;
+  --magenta: #8a3070;
+  --border: #b8b09a;
+  --border-bright: #8c8270;
+  --border-glow: rgba(184, 176, 154, 0.5);
+  --polka-color: 138, 122, 90;
+  --scanline-color: 100, 90, 60;
+  --scanline-opacity: 0.04;
+  --flicker-opacity: 0;
+  --crt-intensity: 0.3;
+}
+
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --font-display: "Press Start 2P", monospace;
+  --font-mono: "VT323", "JetBrains Mono", monospace;
+  --font-mono-clean: "JetBrains Mono", monospace;
+
+  --padding-s: 0.5rem;
+  --padding-m: 1rem;
+  --padding-x: 1.5rem;
+  --padding-xl: 3rem;
+  --padding-main-x: clamp(1.25rem, 8vw, 8rem);
+  --padding-main-y: 2.5rem;
+  --header-height: 4rem;
+  --border-width: 2px;
+
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--bg-soft);
+  --bg-tertiary: rgba(0, 255, 136, 0.08);
+  --text-primary: var(--fg);
+  --text-secondary: var(--fg-dim);
+  --text-accent: var(--amber);
+  --border-color: var(--border);
+  --terminal-bg: var(--bg-deep);
+  --terminal-border: var(--border-bright);
+  --terminal-text: var(--fg);
+  --terminal-prompt: var(--amber);
+  --terminal-suggestion: var(--fg-darker);
+  --sidebar-bg: var(--bg-soft);
+  --sidebar-border: var(--border);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
 }
 
 body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+  background: var(--bg-deep);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  text-shadow: 0 0 1px var(--fg-faint);
+  overflow-x: hidden;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+:root[data-theme="paper"] body {
+  text-shadow: none;
+}
+
+/* paper mode: hide glitch RGB pseudo layers (would mud the text on light bg) */
+:root[data-theme="paper"] .glitch::before,
+:root[data-theme="paper"] .glitch::after {
+  display: none;
+}
+
+/* paper mode: keep blink cursor visible */
+:root[data-theme="paper"] .blink-cursor::after {
+  color: var(--fg-dim);
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg-deep);
+  text-shadow: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-bright);
+  border: 1px solid var(--bg-deep);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-darker);
+}
+
+/* =================================================================
+   CRT OVERLAYS — toned per theme via --crt-intensity
+   ================================================================= */
+.crt-scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(var(--scanline-color), var(--scanline-opacity)) 0px,
+    rgba(var(--scanline-color), var(--scanline-opacity)) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  animation: scanlines-shift 12s linear infinite;
+  z-index: 1001;
+  opacity: var(--crt-intensity);
+}
+
+@keyframes scanlines-shift {
+  from { background-position: 0 0; }
+  to   { background-position: 0 100px; }
+}
+
+.crt-flicker {
+  position: fixed;
+  inset: 0;
+  background: rgba(var(--polka-color), calc(var(--flicker-opacity) * 0.1));
+  pointer-events: none;
+  animation: crt-flicker 0.15s infinite;
+  z-index: 1002;
+  mix-blend-mode: screen;
+  opacity: var(--crt-intensity);
+}
+
+@keyframes crt-flicker {
+  0%   { opacity: calc(var(--flicker-opacity) * 1); }
+  5%   { opacity: calc(var(--flicker-opacity) * 1.25); }
+  10%  { opacity: calc(var(--flicker-opacity) * 0.85); }
+  15%  { opacity: calc(var(--flicker-opacity) * 1.1); }
+  20%  { opacity: calc(var(--flicker-opacity) * 0.74); }
+  25%  { opacity: calc(var(--flicker-opacity) * 1.18); }
+  30%  { opacity: calc(var(--flicker-opacity) * 0.88); }
+  100% { opacity: var(--flicker-opacity); }
+}
+
+.crt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, calc(0.65 * var(--crt-intensity))) 100%
+  );
+  z-index: 1000;
+}
+
+:root[data-theme="paper"] .crt-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 60%,
+    rgba(120, 110, 90, 0.18) 100%
+  );
+}
+
+.crt-polka {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(0.18 * var(--crt-intensity));
+  background-image: radial-gradient(
+    circle at 0.5px 0.5px,
+    rgba(var(--polka-color), 1) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 1) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 1) 100%);
+  z-index: 0;
+}
+
+.crt-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 200px rgba(var(--polka-color), calc(0.08 * var(--crt-intensity)));
+  z-index: 1003;
+}
+
+/* =================================================================
+   PIXEL UI PRIMITIVES
+   ================================================================= */
+.pixel-border {
+  border: var(--border-width) solid var(--fg-darker);
+  position: relative;
+}
+
+.pixel-border-bright {
+  border: var(--border-width) solid var(--fg);
+  box-shadow: 0 0 12px rgba(var(--polka-color), 0.25);
+}
+
+.pixel-panel {
+  background: var(--bg-panel);
+  border: var(--border-width) solid var(--border-bright);
+  position: relative;
+}
+
+.display-font {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+.mono-font {
+  font-family: var(--font-mono);
+}
+
+/* =================================================================
+   GLITCH TEXT
+   ================================================================= */
+.glitch {
+  position: relative;
+  display: inline-block;
+  color: var(--fg);
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--magenta);
+  animation: glitch-1 4s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+  mix-blend-mode: screen;
+}
+.glitch::after {
+  color: var(--amber);
+  animation: glitch-2 5s infinite linear alternate-reverse;
+  clip-path: polygon(0 66%, 100% 66%, 100% 100%, 0 100%);
+  mix-blend-mode: screen;
+}
+:root[data-theme="paper"] .glitch::before,
+:root[data-theme="paper"] .glitch::after {
+  mix-blend-mode: multiply;
+}
+.glitch:hover::before {
+  animation-duration: 0.4s;
+}
+.glitch:hover::after {
+  animation-duration: 0.5s;
+}
+
+@keyframes glitch-1 {
+  0%   { transform: translate(0); }
+  20%  { transform: translate(-2px, 1px); }
+  40%  { transform: translate(-1px, -2px); }
+  60%  { transform: translate(2px, 1px); }
+  80%  { transform: translate(1px, -1px); }
+  100% { transform: translate(0); }
+}
+@keyframes glitch-2 {
+  0%   { transform: translate(0); }
+  20%  { transform: translate(2px, -1px); }
+  40%  { transform: translate(1px, 2px); }
+  60%  { transform: translate(-2px, -1px); }
+  80%  { transform: translate(-1px, 1px); }
+  100% { transform: translate(0); }
+}
+
+/* =================================================================
+   CURSOR BLINK
+   ================================================================= */
+.blink-cursor::after {
+  content: "▮";
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--fg);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* =================================================================
+   WAVY LETTERS
+   ================================================================= */
+.wavy {
+  display: inline-block;
+  position: relative;
+  animation: wavy-letter 2.4s infinite ease-in-out;
+}
+
+@keyframes wavy-letter {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+/* =================================================================
+   LINKS & BUTTONS
+   ================================================================= */
+a {
+  color: var(--amber);
+  text-decoration: none;
+  border-bottom: 1px dashed transparent;
+  transition: border-color 0.15s ease;
+}
+a:hover {
+  border-bottom-color: var(--amber);
+  text-shadow: 0 0 8px var(--amber-glow);
+}
+
+button {
+  font-family: var(--font-mono);
+  color: var(--fg);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+/* =================================================================
+   RESPONSIVE TOKENS
+   ================================================================= */
+@media (max-width: 768px) {
+  :root {
+    --padding-main-x: 1rem;
+    --padding-main-y: 1.5rem;
+  }
+  body {
+    font-size: 1rem;
+  }
 }

@@ -1,6 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-type Theme = 'dark' | 'light' | 'matrix';
+export type Theme = 'phosphor' | 'amber' | 'muted' | 'blue' | 'paper';
+
+export const THEMES: Array<{ id: Theme; label: string; desc: string }> = [
+  { id: 'phosphor', label: 'PHOSPHOR', desc: 'green CRT' },
+  { id: 'amber',    label: 'AMBER',    desc: 'warm CRT' },
+  { id: 'muted',    label: 'MUTED',    desc: 'desaturated sage' },
+  { id: 'blue',     label: 'BLUE',     desc: 'legacy IBM cyan (default)' },
+  { id: 'paper',    label: 'PAPER',    desc: 'light mode' },
+];
 
 interface ThemeContextType {
   theme: Theme;
@@ -11,96 +19,38 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const useTheme = () => {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error('useTheme must be used within a ThemeProvider');
+  return ctx;
 };
 
 interface ThemeProviderProps {
   children: ReactNode;
 }
 
+const STORAGE_KEY = 'portfolio-theme';
+
+const readSavedTheme = (): Theme => {
+  if (typeof window === 'undefined') return 'blue';
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) as Theme | null;
+    if (saved && THEMES.some(t => t.id === saved)) return saved;
+  } catch {}
+  return 'blue';
+};
+
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>(readSavedTheme);
 
   useEffect(() => {
-    // Load theme from localStorage
-    const savedTheme = localStorage.getItem('portfolio-theme') as Theme;
-    if (savedTheme && ['dark', 'light', 'matrix'].includes(savedTheme)) {
-      setTheme(savedTheme);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Apply theme to document
     document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.className = theme;
-    
-    // Save to localStorage
-    localStorage.setItem('portfolio-theme', theme);
-
-    // Apply specific styles based on theme
-    const root = document.documentElement.style;
-    
-    switch (theme) {
-      case 'light':
-        root.setProperty('--bg-primary', '#f8fafc');
-        root.setProperty('--bg-secondary', '#ffffff');
-        root.setProperty('--bg-tertiary', '#e2e8f0');
-        root.setProperty('--text-primary', '#111827');
-        root.setProperty('--text-secondary', '#374151');
-        root.setProperty('--text-accent', '#1d4ed8');
-        root.setProperty('--border-color', '#9ca3af');
-        root.setProperty('--terminal-bg', '#1f2937');
-        root.setProperty('--terminal-border', '#374151');
-        root.setProperty('--terminal-text', '#f9fafb');
-        root.setProperty('--terminal-prompt', '#10b981');
-        root.setProperty('--terminal-suggestion', '#6b7280');
-        root.setProperty('--sidebar-bg', '#f3f4f6');
-        root.setProperty('--sidebar-border', '#d1d5db');
-        break;
-      case 'matrix':
-        root.setProperty('--bg-primary', '#000000');
-        root.setProperty('--bg-secondary', '#001100');
-        root.setProperty('--bg-tertiary', '#002200');
-        root.setProperty('--text-primary', '#00ff00');
-        root.setProperty('--text-secondary', '#00cc00');
-        root.setProperty('--text-accent', '#00ff41');
-        root.setProperty('--border-color', '#003300');
-        root.setProperty('--terminal-bg', '#000000');
-        root.setProperty('--terminal-border', '#00ff00');
-        root.setProperty('--terminal-text', '#00ff00');
-        root.setProperty('--terminal-prompt', '#00ff41');
-        root.setProperty('--terminal-suggestion', '#008800');
-        root.setProperty('--sidebar-bg', '#000000');
-        root.setProperty('--sidebar-border', '#003300');
-        break;
-      default: // dark
-        root.setProperty('--bg-primary', '#0f172a');
-        root.setProperty('--bg-secondary', '#1e293b');
-        root.setProperty('--bg-tertiary', '#334155');
-        root.setProperty('--text-primary', '#f1f5f9');
-        root.setProperty('--text-secondary', '#cbd5e1');
-        root.setProperty('--text-accent', '#60a5fa');
-        root.setProperty('--border-color', '#475569');
-        root.setProperty('--terminal-bg', '#111827');
-        root.setProperty('--terminal-border', '#374151');
-        root.setProperty('--terminal-text', '#f1f5f9');
-        root.setProperty('--terminal-prompt', '#10b981');
-        root.setProperty('--terminal-suggestion', '#6b7280');
-        root.setProperty('--sidebar-bg', '#1e293b');
-        root.setProperty('--sidebar-border', '#475569');
-        break;
-    }
+    try { localStorage.setItem(STORAGE_KEY, theme); } catch {}
   }, [theme]);
 
+  const setTheme = (t: Theme) => setThemeState(t);
   const toggleTheme = () => {
-    const themes: Theme[] = ['dark', 'light', 'matrix'];
-    const currentIndex = themes.indexOf(theme);
-    const nextIndex = (currentIndex + 1) % themes.length;
-    setTheme(themes[nextIndex]);
+    const idx = THEMES.findIndex(t => t.id === theme);
+    setThemeState(THEMES[(idx + 1) % THEMES.length].id);
   };
 
   return (

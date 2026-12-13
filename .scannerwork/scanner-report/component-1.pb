@@ -1,4 +1,0 @@
-
-portafolio :
-	R
-portafolio

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface TerminalContextType {
   currentCommand: string;
-  setCurrentCommand: (command: string | ((prev: string) => string)) => void;
+  setCurrentCommand: (command: string) => void;
   executeCommand: (command: string) => void;
 }
 
@@ -29,8 +29,6 @@ export const TerminalProvider: React.FC<TerminalProviderProps> = ({ children }) 
       executeCommandCallback(command);
     }
   };
-
-  // Removed unused registerExecuteCallback to fix unused variable error
 
   return (
     <TerminalContext.Provider value={{ 
