@@ -185,7 +185,7 @@ const es: Content = {
   meta: {
     title: 'Luis — lcespedes.dev',
     description:
-      'Hola, soy Luis. Construyo y opero agentes de IA en producción. Backend de corazón, desde Chile.',
+      'Hola, soy Luis. Desarrollador de software en Chile; trabajo con agentes de IA.',
   },
   ui: {
     skip: 'Saltar al contenido',
@@ -200,9 +200,9 @@ const es: Content = {
   },
   hero: {
     hi: 'Hola, soy Luis.',
-    sub: 'Construyo y opero agentes de IA en producción.',
+    sub: 'Desarrollador de software. Trabajo con agentes de IA.',
     lede:
-      'Backend de corazón, con años de Java y Spring encima. Hoy me dedico a los agentes de IA: diseñarlos, conectarlos a sistemas reales y medir que de verdad funcionen.',
+      'Vengo del backend, con varios años de Java y Spring. Hoy me dedico a los agentes de IA: los diseño, los conecto con otros sistemas y reviso cómo responden.',
     tag: 'Desde Chile, trabajando remoto',
   },
   term: {
@@ -218,7 +218,7 @@ const es: Content = {
     sticky: 'Hoy le enseñé a un agente a no sentar a nadie en la salida de emergencia con un perro en brazos.',
     where: 'En **NTT DATA**, para **LATAM Airlines**. Remoto, desde 2025.',
     items: [
-      'Construyo, despliego y opero **agentes de IA** para atención de clientes por voz y chat: un orquestador con sub-agentes especialistas, como el que resuelve viajes con mascotas o la selección de asientos.',
+      'Desarrollo **agentes de IA** para atención de clientes por voz y chat: un orquestador con sub-agentes especialistas, como el de viajes con mascotas o el de selección de asientos.',
       'Escribo las **APIs y Lambdas** que ejecutan las acciones de los agentes, integradas con los sistemas de reservas.',
       'Evalúo y observo: baterías de prueba y regresión, auditoría y categorización de conversaciones con LLM, trazas y costos de tokens.',
       'Herramientas internas y servidores **MCP**. Paso el día con **Claude Code** y flujos multi-agente.',
@@ -227,28 +227,28 @@ const es: Content = {
   },
   made: {
     title: 'Cosas que he hecho',
-    lede: 'Algunas son trabajo, otras son por gusto. Todas tienen a alguien real usándolas.',
+    lede: 'Algunas son trabajo, otras son por gusto.',
     uses: 'Con:',
     projects: [
       {
         id: 'agentes',
-        title: 'Agentes de IA en producción',
+        title: 'Agentes de IA para una aerolínea',
         where: 'trabajo · NTT DATA / LATAM',
-        text: 'Agentes que atienden a pasajeros reales por voz y chat: un orquestador que deriva a especialistas y hace cambios de verdad en las reservas. Lo difícil no es el modelo, son las reglas que hay detrás.',
+        text: 'Agentes que atienden a pasajeros por voz y chat: un orquestador que deriva a especialistas y puede hacer cambios en las reservas.',
         tech: 'Bedrock Agents, AgentCore, Claude, Lambda',
       },
       {
         id: 'observabilidad',
         title: 'Observabilidad de agentes',
         where: 'trabajo',
-        text: 'Evaluación, regresión y monitoreo de conversaciones: saber qué hizo un agente y por qué. La parte de escritorio la estoy pasando a Rust, la excusa perfecta para aprenderlo bien.',
+        text: 'Evaluación, regresión y monitoreo de conversaciones: saber qué hizo un agente y por qué. La app de escritorio la estoy pasando a Rust.',
         tech: 'Rust, Tauri, Vue, BigQuery',
       },
       {
         id: 'crm',
         title: 'Gestión para un estudio contable',
         where: 'proyecto aparte',
-        text: 'Un CRM interno con Claude aplicado de verdad: un asistente que ejecuta acciones solo después de que alguien las confirma, manejo de documentos y procesos que antes tomaban una tarde.',
+        text: 'Un CRM interno con un asistente de Claude: propone acciones y las ejecuta solo cuando alguien las confirma. También ayuda con el manejo de documentos.',
         tech: 'Laravel, Claude API',
       },
       {
@@ -264,7 +264,7 @@ const es: Content = {
         id: 'mcp',
         title: 'Servidores MCP',
         where: 'trabajo y propio',
-        text: 'Herramientas para que los agentes usen datos reales en vez de adivinar.',
+        text: 'Herramientas que les dan a los agentes acceso a datos y sistemas.',
         tech: 'MCP, TypeScript, Rust, Python',
       },
       {
@@ -331,7 +331,7 @@ const es: Content = {
         company: 'NTT DATA',
         client: 'cliente: LATAM Airlines',
         role: 'Software Engineer, IA y Cloud',
-        work: 'Agentes de IA en producción sobre AWS Bedrock, APIs y Lambdas para sus acciones, evaluación y observabilidad.',
+        work: 'Agentes de IA sobre AWS Bedrock, APIs y Lambdas para sus acciones, evaluación y observabilidad.',
         current: true,
       },
       {
@@ -411,7 +411,7 @@ const es: Content = {
   print: {
     profileTitle: 'Perfil',
     profile:
-      'Ingeniero de software en Chile. Backend de corazón, con años de Java y Spring; hoy diseño, construyo y opero agentes de IA en producción: los conecto a sistemas reales, los evalúo y mido que funcionen.',
+      'Desarrollador de software en Chile. Vengo del backend, con varios años de Java y Spring; hoy trabajo con agentes de IA: los diseño, los conecto con otros sistemas y los evalúo.',
     expTitle: 'Experiencia',
     projectsTitle: 'Proyectos',
     eduTitle: 'Formación',
@@ -434,9 +434,9 @@ const es: Content = {
     ],
     helpFoot: 'Hay un par de comandos más. Uno tiene que ver con la repisa.',
     whoami: [
-      'Luis. Ingeniero de software, en Chile.',
-      'Construyo y opero agentes de IA en producción.',
-      'Backend de corazón: años de Java y Spring.',
+      'Luis. Desarrollador de software, en Chile.',
+      'Trabajo con agentes de IA.',
+      'Vengo del backend: Java y Spring.',
       'Hoy: NTT DATA, para LATAM Airlines.',
     ],
     projectsFoot: `Más código en ${LINKS.githubLabel}`,
@@ -482,7 +482,7 @@ const es: Content = {
 const en: Content = {
   meta: {
     title: 'Luis — lcespedes.dev',
-    description: "Hi, I'm Luis. I build and run AI agents in production. Backend at heart, from Chile.",
+    description: "Hi, I'm Luis. Software developer in Chile; I work with AI agents.",
   },
   ui: {
     skip: 'Skip to content',
@@ -497,9 +497,9 @@ const en: Content = {
   },
   hero: {
     hi: "Hi, I'm Luis.",
-    sub: 'I build and run AI agents in production.',
+    sub: 'Software developer. I work with AI agents.',
     lede:
-      'Backend at heart, with years of Java and Spring behind me. These days I work on AI agents: designing them, wiring them into real systems and making sure they actually work.',
+      'I come from backend, with several years of Java and Spring. These days I work on AI agents: I design them, connect them to other systems and review how they respond.',
     tag: 'From Chile, working remotely',
   },
   term: {
@@ -515,7 +515,7 @@ const en: Content = {
     sticky: 'Today I taught an agent not to seat anyone in the emergency exit row with a dog on their lap.',
     where: 'At **NTT DATA**, for **LATAM Airlines**. Remote, since 2025.',
     items: [
-      'I build, deploy and run **AI agents** for customer service over voice and chat: an orchestrator with specialist sub-agents, like the one that handles traveling with pets or seat selection.',
+      'I develop **AI agents** for customer service over voice and chat: an orchestrator with specialist sub-agents, like the one for traveling with pets or the one for seat selection.',
       "I write the **APIs and Lambdas** that carry out the agents' actions, integrated with the booking systems.",
       'I evaluate and observe: test and regression suites, LLM-based auditing and categorization of conversations, traces and token costs.',
       'Internal tools and **MCP** servers. I spend the day in **Claude Code** and multi-agent workflows.',
@@ -524,28 +524,28 @@ const en: Content = {
   },
   made: {
     title: "Things I've made",
-    lede: 'Some are work, some are for fun. All of them have real people using them.',
+    lede: 'Some are work, some are for fun.',
     uses: 'With:',
     projects: [
       {
         id: 'agentes',
-        title: 'AI agents in production',
+        title: 'AI agents for an airline',
         where: 'work · NTT DATA / LATAM',
-        text: "Agents that help real passengers over voice and chat: an orchestrator that hands off to specialists and makes real changes to bookings. The hard part isn't the model, it's the rules behind it.",
+        text: 'Agents that help passengers over voice and chat: an orchestrator that hands off to specialists and can make changes to bookings.',
         tech: 'Bedrock Agents, AgentCore, Claude, Lambda',
       },
       {
         id: 'observabilidad',
         title: 'Agent observability',
         where: 'work',
-        text: "Evaluation, regression and conversation monitoring: knowing what an agent did and why. I'm porting the desktop side to Rust, the perfect excuse to learn it properly.",
+        text: "Evaluation, regression and conversation monitoring: knowing what an agent did and why. I'm porting the desktop app to Rust.",
         tech: 'Rust, Tauri, Vue, BigQuery',
       },
       {
         id: 'crm',
         title: 'Back office for an accounting firm',
         where: 'side project',
-        text: 'An internal CRM with Claude put to real use: an assistant that only carries out actions after someone confirms them, document handling, and processes that used to take an afternoon.',
+        text: 'An internal CRM with a Claude assistant: it proposes actions and only carries them out once someone confirms. It also helps with document handling.',
         tech: 'Laravel, Claude API',
       },
       {
@@ -561,7 +561,7 @@ const en: Content = {
         id: 'mcp',
         title: 'MCP servers',
         where: 'work and my own',
-        text: 'Tools so agents work with real data instead of guessing.',
+        text: 'Tools that give agents access to data and systems.',
         tech: 'MCP, TypeScript, Rust, Python',
       },
       {
@@ -628,7 +628,7 @@ const en: Content = {
         company: 'NTT DATA',
         client: 'client: LATAM Airlines',
         role: 'Software Engineer, AI and Cloud',
-        work: 'AI agents in production on AWS Bedrock, the APIs and Lambdas behind their actions, evaluation and observability.',
+        work: 'AI agents on AWS Bedrock, the APIs and Lambdas behind their actions, evaluation and observability.',
         current: true,
       },
       {
@@ -711,7 +711,7 @@ const en: Content = {
   print: {
     profileTitle: 'Profile',
     profile:
-      'Software engineer in Chile. Backend at heart, with years of Java and Spring; today I design, build and run AI agents in production: I wire them into real systems, evaluate them and measure that they work.',
+      'Software developer in Chile. I come from backend, with several years of Java and Spring; today I work with AI agents: I design them, connect them to other systems and evaluate them.',
     expTitle: 'Experience',
     projectsTitle: 'Projects',
     eduTitle: 'Education',
@@ -734,9 +734,9 @@ const en: Content = {
     ],
     helpFoot: "There are a couple more commands. One has to do with the shelf.",
     whoami: [
-      'Luis. Software engineer, in Chile.',
-      'I build and run AI agents in production.',
-      'Backend at heart: years of Java and Spring.',
+      'Luis. Software developer, in Chile.',
+      'I work with AI agents.',
+      'I come from backend: Java and Spring.',
       'Now: NTT DATA, for LATAM Airlines.',
     ],
     projectsFoot: `More code at ${LINKS.githubLabel}`,
