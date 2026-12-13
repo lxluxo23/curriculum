@@ -28,3 +28,6 @@ dist-ssr
 
 # SonarQube
 .scannerwork/
+
+# Playwright MCP screenshots
+.playwright-mcp/

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Luis — lcespedes.dev</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      // GitHub Pages sirve este archivo para rutas desconocidas.
+      // Las rutas del sitio anterior se redirigen a la sección equivalente.
+      (function () {
+        var path = location.pathname.replace(/\/+$/, '').toLowerCase();
+        var map = { '/cv': '#trayectoria', '/terminal': '#terminal' };
+        location.replace('/' + (map[path] || ''));
+      })();
+    </script>
+  </head>
+  <body>
+    <p><a href="/">lcespedes.dev</a></p>
+  </body>
+</html>

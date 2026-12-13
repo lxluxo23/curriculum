@@ -1,50 +1,36 @@
-# React + TypeScript + Vite
+# lcespedes.dev
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Sitio personal de Luis: una sola página (ES/EN) con estética de escritorio
+cálido. Un "Hola, soy Luis." con una terminal que se escribe sola, una nota
+adhesiva con lo que hago estos días, fichas con cosas que he hecho, una repisa
+con lo de fuera de horario (incluido un casete que suena de verdad) y la
+trayectoria con un CV imprimible.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+React 18 + TypeScript + Vite. CSS plano (`src/styles/styles.css`), sin librerías
+de rutas ni de i18n. Tipografías: Young Serif y Spline Sans Mono. Se publica
+en GitHub Pages con dominio propio.
 
-## Expanding the ESLint configuration
+## Editar contenido
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+Todo el texto, el CV y la salida de la terminal viven en **`src/content.ts`**
+(un bloque `es` y uno `en`). Los comandos de la terminal están en
+`src/terminal/commands.ts`. Las pistas del casete están en `src/data/music.ts`
+y los mp3 en `public/sounds/matrix/`.
 
-- Configure the top-level `parserOptions` property like this:
+## Comandos
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+pnpm install
+pnpm run dev      # desarrollo
+pnpm run build    # tsc + vite build + dist/CNAME
+pnpm run lint
+pnpm run deploy   # build + gh-pages (dist, con dotfiles)
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Usar pnpm (npm rompe los binarios nativos de rollup en Windows).
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+`public/404.html` redirige las rutas del sitio anterior (`/cv`, `/terminal`)
+a sus secciones (`#trayectoria`, `#terminal`). `public/app-ads.txt` y
+`public/.nojekyll` son necesarios para AdMob y GitHub Pages.

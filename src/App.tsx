@@ -1,36 +1,36 @@
-import { Routes, Route } from 'react-router-dom'
-import { TerminalProvider } from './contexts/TerminalContext'
-import { ThemeProvider } from './contexts/ThemeContext'
-import { AsciiArtProvider } from './contexts/AsciiArtContext'
-import { AudioProvider } from './contexts/AudioContext'
-import { MusicPlayerProvider } from './contexts/MusicPlayerContext'
-import MainLayout from './layouts/MainLayout'
-import Terminal from './components/ui/Terminal'
-import Resume from './pages/Resume'
-import Home from './pages/Home'
-import Music from './pages/Music'
+import { useEffect } from 'react';
+import { Career } from './components/Career';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { Made } from './components/Made';
+import { Now } from './components/Now';
+import { OffHours } from './components/OffHours';
+import { PrintCV } from './components/PrintCV';
+import { SecretWindow } from './components/secret/SecretWindow';
 
-function App() {
+export default function App() {
+  // The page renders after load, so honor an incoming #hash (e.g. from 404.html).
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+
   return (
-    <ThemeProvider>
-      <AudioProvider>
-        <AsciiArtProvider>
-          <TerminalProvider>
-            <MusicPlayerProvider>
-              <MainLayout>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/terminal" element={<Terminal />} />
-                  <Route path="/cv" element={<Resume />} />
-                  <Route path="/music" element={<Music />} />
-                </Routes>
-              </MainLayout>
-            </MusicPlayerProvider>
-          </TerminalProvider>
-        </AsciiArtProvider>
-      </AudioProvider>
-    </ThemeProvider>
-  )
+    <>
+      <div className="screen-only">
+        <Header />
+        <main id="contenido" tabIndex={-1}>
+          <Hero />
+          <Now />
+          <Made />
+          <OffHours />
+          <Career />
+        </main>
+        <Footer />
+        <SecretWindow />
+      </div>
+      <PrintCV />
+    </>
+  );
 }
-
-export default App
