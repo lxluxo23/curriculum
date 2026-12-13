@@ -3,19 +3,7 @@ import { useLang } from '../i18n/useLang';
 function Can() {
   return (
     <div className="can" aria-hidden="true">
-      <div className="body" />
-      <div className="top" />
-      <div className="bot" />
-      <svg viewBox="0 0 42 46" focusable="false">
-        <path
-          d="M5 44 L9 4 M17 44 L21 2 M29 44 L33 4"
-          stroke="#7F95F2"
-          strokeWidth="4"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </svg>
-      <div className="lbl">0.473 L</div>
+      <img src="/img/latas/ultra-zero-white.webp" alt="" loading="lazy" decoding="async" width="250" height="625" />
     </div>
   );
 }

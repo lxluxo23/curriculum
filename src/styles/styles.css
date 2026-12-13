@@ -555,53 +555,19 @@ section.block {
   padding-right: 130px;
 }
 
-/* CSS Monster can */
+/* Monster can photo on the Monster Counter card */
 .can {
   position: absolute;
-  right: 26px;
-  bottom: 22px;
-  width: 70px;
-  height: 138px;
-}
-.can .body {
-  position: absolute;
-  inset: 10px 0 6px;
-  border-radius: 6px/4px;
-  background: linear-gradient(90deg, #1b1916 0%, #3c3631 22%, #22201c 48%, #141210 100%);
-}
-.can .top {
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  top: 2px;
-  height: 14px;
-  border-radius: 50%;
-  background: linear-gradient(#cfc8bd, #8f877b);
-}
-.can .bot {
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  bottom: 2px;
-  height: 10px;
-  border-radius: 50%;
-  background: #8f877b;
-}
-.can svg {
-  position: absolute;
-  left: 14px;
-  top: 40px;
-  width: 42px;
-}
-.can .lbl {
-  position: absolute;
-  left: 0;
-  right: 0;
+  right: 30px;
   bottom: 20px;
-  text-align: center;
-  font-size: 8px;
-  color: #bdb3a3;
-  letter-spacing: 0.05em;
+  width: 62px;
+  transform: rotate(4deg);
+  filter: drop-shadow(0 8px 8px rgba(60, 44, 28, 0.35));
+}
+.can img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ---------- fuera de horario: shelves ---------- */
@@ -612,6 +578,9 @@ section.block {
   align-items: end;
   position: relative;
   padding-bottom: 26px;
+}
+.shelf-b {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
 }
 .shelf-a {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -664,29 +633,49 @@ section.block {
 
 .cans-row {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: flex-end;
-  margin: 10px 0 10px;
-  height: 58px;
+  margin: 10px 0;
+  height: 76px;
 }
-.cans-row i {
+.cans-row img {
   display: block;
-  width: 20px;
-  height: 52px;
-  border-radius: 3px/2px;
-  background: linear-gradient(90deg, #1b1916, #47403a 30%, #1b1916);
+  width: 28px;
+  height: auto;
+  filter: drop-shadow(0 4px 3px rgba(60, 44, 28, 0.3));
 }
-.cans-row i:nth-child(2) {
-  height: 58px;
-  background: linear-gradient(90deg, #c9c1b4, #f3efe7 30%, #b4ab9d);
+.cans-row img:nth-child(even) {
+  width: 26px;
 }
-.cans-row i:nth-child(3) {
-  background: linear-gradient(90deg, #1f2d73, #3d5ad6 30%, #1f2d73);
+
+.games {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
 }
-.cans-row i:nth-child(5) {
-  height: 58px;
-  background: linear-gradient(90deg, #8a7a3a, #e2cd76 30%, #8a7a3a);
+.games li {
+  margin: 0;
 }
+.games .gmark {
+  display: inline-block;
+  width: 1.3em;
+  color: var(--ink-soft);
+}
+.games .fav {
+  font-weight: 600;
+}
+.games .fav .gmark {
+  color: #d9822b;
+  font-weight: 700;
+}
+.games .gnote {
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: var(--t-xs);
+}
+
 .tally {
   display: flex;
   align-items: center;
@@ -1038,7 +1027,7 @@ footer .fine {
   .shelf-a .cassette {
     grid-column: 1 / -1;
   }
-  .shelf-b .obj-wow {
+  .shelf-b .obj-games {
     grid-column: 1 / -1;
   }
   .cv-sheet {

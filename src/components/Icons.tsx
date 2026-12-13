@@ -59,11 +59,18 @@ export function OffHoursIcon({ icon }: { icon: OffIcon }) {
           <path d="M24 52 h16 M32 46 v6" stroke={INK} strokeWidth="2" />
         </svg>
       );
-    case 'wow':
+    case 'games':
       return (
         <svg {...common}>
-          <path d="M32 8 L52 18 V36 C52 46 42 53 32 57 C22 53 12 46 12 36 V18 Z" fill="none" stroke={INK} strokeWidth="2" />
-          <path d="M24 30 h16 M32 22 v20" stroke={SIGNAL} strokeWidth="2.4" />
+          <circle cx="32" cy="32" r="24" fill="none" stroke={INK} strokeWidth="2" />
+          <path
+            d="M22 18 H28 L42 46 M33 28 L22 46"
+            fill="none"
+            stroke={SIGNAL}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
   }

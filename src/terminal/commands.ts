@@ -124,6 +124,11 @@ export function run(raw: string, t: Content): Line[] {
     case 'miau':
     case 'meow':
       return r.meow.map((text, i) => (i < 3 ? { pre: text, text: '' } : { text }));
+    case 'hl2':
+    case 'halflife':
+    case 'freeman':
+    case 'lambda':
+      return r.hl2.map((text, i) => (i < 5 ? { pre: text, text: '' } : { text, cls: 'em' as const }));
     case 'donut':
     case 'dona':
     case 'oiia':

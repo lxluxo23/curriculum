@@ -57,14 +57,16 @@ export interface ToolGroup {
   highlight?: boolean;
 }
 
-export type OffIcon = 'moto' | 'cats' | 'linux' | 'wow';
+export type OffIcon = 'moto' | 'cats' | 'linux' | 'games';
 
 export interface OffItem {
-  id: 'moto' | 'cats' | 'linux' | 'monster' | 'wow';
+  id: 'moto' | 'cats' | 'linux' | 'monster' | 'games';
   icon?: OffIcon;
   title: string;
   text: string;
   note?: string;
+  /** games list; the `fav` one gets the lambda */
+  games?: { name: string; note?: string; fav?: boolean }[];
 }
 
 export interface Content {
@@ -162,6 +164,7 @@ export interface Content {
     sudo: string[];
     monster: string[];
     meow: string[];
+    hl2: string[];
     secret: string;
     suggestions: string;
   };
@@ -175,6 +178,7 @@ export interface Content {
 }
 
 const MONSTER_ART = ['   .-----.', '  |=======|', '  |  |||  |', '  |   M   |', '  |=======|', "   '-----'"];
+const LAMBDA_ART = ['   __', '     \\', '     /\\', '    /  \\', '   /    \\_'];
 const MEOW_ART = ['  /\\_/\\     /\\_/\\', ' ( o.o )   ( -.- )', '  > ^ <     > ^ <'];
 
 const es: Content = {
@@ -280,8 +284,8 @@ const es: Content = {
       {
         id: 'cats',
         icon: 'cats',
-        title: 'Dos gatas',
-        text: 'Viven conmigo y mandan en la casa.',
+        title: 'Mañosa y Popy',
+        text: 'Mis dos gatas. Mañosa tiene 17 años y Popy 9; ellas mandan en la casa.',
       },
       { id: 'moto', icon: 'moto', title: 'Moto', text: 'Ando en una MRC 300.' },
       {
@@ -291,10 +295,17 @@ const es: Content = {
         text: 'Uso CachyOS como sistema principal.',
       },
       {
-        id: 'wow',
-        icon: 'wow',
-        title: 'World of Warcraft',
-        text: 'Lo juego hace años y de vez en cuando escribo addons en Lua.',
+        id: 'games',
+        icon: 'games',
+        title: 'Juegos',
+        text: 'Half-Life 2 es mi favorito indiscutible. Lo demás va rotando.',
+        games: [
+          { name: 'Half-Life 2', note: 'el favorito', fav: true },
+          { name: 'World of Warcraft', note: 'con addons en Lua' },
+          { name: 'League of Legends' },
+          { name: 'Counter-Strike 2' },
+          { name: 'Warframe' },
+        ],
       },
     ],
     tally: 'perdí la cuenta',
@@ -427,11 +438,11 @@ const es: Content = {
     cvFoot: 'Detalle en la sección Trayectoria.',
     hobbies: [
       'Moto ......... MRC 300',
-      'Gatas ........ dos',
+      'Gatas ........ Mañosa (17) y Popy (9)',
       'Sistema ...... CachyOS',
       'Monster ...... colecciono las latas (perdí la cuenta)',
       'Música ....... YMO «Technopolis», Telan Devik, synthwave',
-      'Juego ........ World of Warcraft, addons en Lua',
+      'Juegos ....... Half-Life 2 (favorito), WoW, LoL, CS2, Warframe',
     ],
     stackHead: 'Herramientas:',
     neofetch: [
@@ -449,7 +460,8 @@ const es: Content = {
     unknown: (c) => `No conozco «${c}». Prueba con help.`,
     sudo: ['sudo: permiso denegado.', 'Buen intento.'],
     monster: [...MONSTER_ART, 'tssst. +1 a la colección.', '¿Cuántas van? Perdí la cuenta.'],
-    meow: [...MEOW_ART, 'Miau.'],
+    meow: [...MEOW_ART, 'Mañosa (17): miau.', 'Popy (9): miau.'],
+    hl2: [...LAMBDA_ART, 'Despierte, señor Freeman. Despierte y... huela las cenizas.'],
     secret: 'Encontraste algo que no estaba en el menú…',
     suggestions: 'Opciones:',
   },
@@ -564,8 +576,8 @@ const en: Content = {
       {
         id: 'cats',
         icon: 'cats',
-        title: 'Two cats',
-        text: 'They live with me and run the house.',
+        title: 'Mañosa & Popy',
+        text: 'My two cats. Mañosa is 17 and Popy is 9; they run the house.',
       },
       { id: 'moto', icon: 'moto', title: 'Motorcycle', text: 'I ride an MRC 300.' },
       {
@@ -575,10 +587,17 @@ const en: Content = {
         text: 'I use CachyOS as my main system.',
       },
       {
-        id: 'wow',
-        icon: 'wow',
-        title: 'World of Warcraft',
-        text: 'I have played it for years and now and then I write addons in Lua.',
+        id: 'games',
+        icon: 'games',
+        title: 'Games',
+        text: 'Half-Life 2 is my undisputed favorite. The rest rotates.',
+        games: [
+          { name: 'Half-Life 2', note: 'the favorite', fav: true },
+          { name: 'World of Warcraft', note: 'with Lua addons' },
+          { name: 'League of Legends' },
+          { name: 'Counter-Strike 2' },
+          { name: 'Warframe' },
+        ],
       },
     ],
     tally: 'lost count',
@@ -714,11 +733,11 @@ const en: Content = {
     cvFoot: 'Details in the Career section.',
     hobbies: [
       'Moto ......... MRC 300',
-      'Cats ......... two',
+      'Cats ......... Mañosa (17) and Popy (9)',
       'System ....... CachyOS',
       'Monster ...... I collect the cans (lost count)',
       'Music ........ YMO "Technopolis", Telan Devik, synthwave',
-      'Game ......... World of Warcraft, Lua addons',
+      'Games ........ Half-Life 2 (favorite), WoW, LoL, CS2, Warframe',
     ],
     stackHead: 'Tools:',
     neofetch: [
@@ -736,7 +755,8 @@ const en: Content = {
     unknown: (c) => `I don't know "${c}". Try help.`,
     sudo: ['sudo: permission denied.', 'Nice try.'],
     monster: [...MONSTER_ART, 'tssst. +1 to the collection.', 'How many now? Lost count.'],
-    meow: [...MEOW_ART, 'Meow.'],
+    meow: [...MEOW_ART, 'Mañosa (17): meow.', 'Popy (9): meow.'],
+    hl2: [...LAMBDA_ART, 'Rise and shine, Mr. Freeman. Rise and... shine.'],
     secret: 'You found something that was not on the menu…',
     suggestions: 'Options:',
   },

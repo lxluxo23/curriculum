@@ -3,6 +3,9 @@ import { useLang } from '../i18n/useLang';
 import { Cassette } from './Cassette';
 import { OffHoursIcon } from './Icons';
 
+/** Can photos (from the Monster Counter app) lined up on the shelf. */
+const CANS = ['original-green', 'ultra-zero-white', 'ultra-blue', 'ultra-violet', 'ultra-red', 'ultra-fiesta-mango'];
+
 function Tally({ label }: { label: string }) {
   return (
     <span className="tally">
@@ -24,15 +27,25 @@ function Obj({ item, tally }: { item: OffItem; tally: string }) {
       <h3>{item.title}</h3>
       {item.id === 'monster' && (
         <div className="cans-row" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
+          {CANS.map((c) => (
+            <img key={c} src={`/img/latas/${c}.webp`} alt="" loading="lazy" decoding="async" width="250" height="625" />
+          ))}
         </div>
       )}
       <p>{item.text}</p>
+      {item.games && (
+        <ul className="games">
+          {item.games.map((g) => (
+            <li key={g.name} className={g.fav ? 'fav' : undefined}>
+              <span className="gmark" aria-hidden="true">
+                {g.fav ? 'λ' : '·'}
+              </span>
+              {g.name}
+              {g.note && <span className="gnote"> — {g.note}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
       {item.id === 'monster' && <Tally label={tally} />}
       {item.note && <div className="note">{item.note}</div>}
     </div>
