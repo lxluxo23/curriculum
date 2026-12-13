@@ -30,7 +30,7 @@ export const COMPLETIONS = [
 ];
 
 /** Clickable chips under the terminal. */
-export const CHIPS = ['whoami', 'now', 'projects', 'cv', 'hobbies', 'neofetch', 'help'];
+export const CHIPS = ['whoami', 'now', 'projects', 'hobbies', 'neofetch', 'help'];
 
 export type SecretKind = 'donut' | 'cat' | 'roach';
 

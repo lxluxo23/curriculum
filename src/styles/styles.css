@@ -393,8 +393,34 @@ section.block {
 .now .wrap {
   display: grid;
   grid-template-columns: 340px 1fr;
-  gap: 64px;
+  grid-template-areas:
+    'sticky body'
+    'side body';
+  grid-template-rows: auto 1fr;
+  gap: 36px 64px;
   align-items: start;
+}
+.now .sticky {
+  grid-area: sticky;
+}
+.now-body {
+  grid-area: body;
+}
+.side-note {
+  grid-area: side;
+  margin: 0 0 0 26px;
+  max-width: 290px;
+  background: var(--paper);
+  padding: 16px 18px;
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-object);
+  transform: rotate(1.2deg);
+  border-left: 3px solid var(--cobalt);
+}
+.side-note b {
+  color: var(--ink);
 }
 .sticky {
   background: var(--sticky);
@@ -488,7 +514,7 @@ section.block {
     repeating-linear-gradient(transparent 0 27px, #d7deee 27px 28px);
   background-position:
     0 0,
-    0 14px;
+    0 24px;
   min-height: 250px;
   display: flex;
   flex-direction: column;
@@ -550,6 +576,11 @@ section.block {
 }
 .card .uses b {
   color: var(--ink);
+}
+.card .store {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
 }
 .card.has-can {
   padding-right: 130px;
@@ -886,6 +917,18 @@ section.block {
   margin-top: 4px;
   line-height: 1.55;
 }
+.main-col .edu-h {
+  font-size: var(--t-lg);
+  margin: 34px 0 10px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+}
+.main-col .edu {
+  margin-bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
 .side-col h3 {
   font-size: var(--t-lg);
   margin-bottom: 10px;
@@ -1015,7 +1058,16 @@ footer .fine {
   }
   .now .wrap {
     grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
+    grid-template-areas:
+      'sticky'
+      'body'
+      'side';
+    grid-template-rows: auto;
+    gap: 40px;
+  }
+  .side-note {
+    margin-left: 0;
+    transform: none;
   }
   .sticky {
     max-width: 360px;
@@ -1091,8 +1143,12 @@ footer .fine {
     font-size: 1.05rem;
   }
   .card.has-can {
-    padding-right: 26px;
-    padding-bottom: 170px;
+    padding-right: 92px;
+  }
+  .can {
+    right: 18px;
+    bottom: 18px;
+    width: 52px;
   }
   .shelf,
   .shelf-a {
@@ -1108,6 +1164,9 @@ footer .fine {
   }
   .cv-sheet {
     padding: 28px 22px;
+  }
+  .main-col .edu {
+    grid-template-columns: minmax(0, 1fr);
   }
   .timeline li {
     grid-template-columns: minmax(0, 1fr);

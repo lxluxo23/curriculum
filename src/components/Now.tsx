@@ -12,6 +12,9 @@ export function Now() {
           <span className="date">{n.updated}</span>
           {n.sticky}
         </aside>
+        <p className="side-note">
+          <Rich text={n.side} />
+        </p>
         <div className="now-body">
           <h2 id="now-h">{n.title}</h2>
           <p className="where">
@@ -23,9 +26,6 @@ export function Now() {
                 <Rich text={item} />
               </li>
             ))}
-            <li>
-              <Rich text={n.side} />
-            </li>
           </ul>
         </div>
       </div>

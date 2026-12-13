@@ -28,12 +28,9 @@ export function Made() {
               <div className="uses">
                 <b>{m.uses}</b> {p.tech}
                 {p.link && (
-                  <>
-                    {' · '}
-                    <a href={p.link.href} target="_blank" rel="noopener">
-                      {p.link.label}
-                    </a>
-                  </>
+                  <a className="store" href={p.link.href} target="_blank" rel="noopener">
+                    {p.link.label} →
+                  </a>
                 )}
               </div>
               {p.can && <Can />}

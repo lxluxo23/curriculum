@@ -12,6 +12,7 @@ export function Career() {
           <p>{c.lede}</p>
         </div>
         <div className="cv-sheet">
+          <div className="main-col">
           <ol className="timeline">
             {c.jobs.map((j) => (
               <li key={j.company + j.period} className={j.current ? 'current' : undefined}>
@@ -27,8 +28,7 @@ export function Career() {
               </li>
             ))}
           </ol>
-          <div className="side-col">
-            <h3>{c.eduTitle}</h3>
+            <h3 className="edu-h">{c.eduTitle}</h3>
             <ul className="edu">
               {c.education.map((e) => (
                 <li key={e.title}>
@@ -37,6 +37,8 @@ export function Career() {
                 </li>
               ))}
             </ul>
+          </div>
+          <div className="side-col">
             <h3>{c.toolsTitle}</h3>
             {c.tools.map((g) => (
               <div key={g.name} className={g.highlight ? 'tool-group hi' : 'tool-group'}>
