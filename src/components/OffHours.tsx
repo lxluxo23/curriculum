@@ -1,8 +1,10 @@
 import { useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
 import type { OffKey } from '../content';
 import { TRACKS } from '../data/music';
+import { ALBUMS } from '../data/photos';
 import { useDeck } from '../hooks/useDeck';
 import { useLang } from '../i18n/useLang';
+import { Album, Pile } from './Album';
 import { Games, Keyboard, Lamp, Manosa, Monitor, Popy, Tape, WindowWithMoto } from './scene/Art';
 
 /** Can photos (from the Monster Counter app) lined up on the shelf. */
@@ -72,6 +74,9 @@ export function OffHours() {
   const o = t.off;
   const deck = useDeck();
   const [selected, setSelected] = useState<OffKey>('cats');
+  // Which album is on the sheet and the photo on top of its pile.
+  const [album, setAlbum] = useState({ key: 'cats', at: 0 });
+  const [albumOpen, setAlbumOpen] = useState(false);
   const [touched, setTouched] = useState(false);
   const [lightOn, setLightOn] = useState(true);
   const roomRef = useRef<HTMLDivElement>(null);
@@ -84,7 +89,10 @@ export function OffHours() {
       const obj = el.getBoundingClientRect();
       const sheet = sheetRef.current.getBoundingClientRect();
       // Where the sheet ends up once it sticks to the bottom of the screen.
-      const sheetTop = Math.min(sheet.top, window.innerHeight - sheet.height - 14);
+      let sheetTop = Math.min(sheet.top, window.innerHeight - sheet.height - 14);
+      // The photos stick out above it.
+      const pile = sheetRef.current.querySelector('.pile')?.getBoundingClientRect();
+      if (pile && obj.left < pile.right && obj.right > pile.left) sheetTop -= Math.max(0, sheet.top - pile.top);
       let top = 0;
       if (obj.top < 8) top = obj.top - 24;
       else if (obj.bottom > sheetTop - 6) top = Math.min(obj.bottom - sheetTop + 16, obj.top - 8);
@@ -102,9 +110,16 @@ export function OffHours() {
     if (touched && e.currentTarget.matches(':focus-visible')) keepClear(e.currentTarget);
   };
 
+  /** Put an object's story on the sheet, with its photos. */
+  const pick = (k: OffKey, spot: string = k) => {
+    const key = ALBUMS[spot] ? spot : k;
+    setSelected(k);
+    if (key !== album.key) setAlbum({ key, at: 0 });
+  };
+
   const next = ORDER[(ORDER.indexOf(selected) + 1) % ORDER.length];
   const goNext = () => {
-    setSelected(next);
+    pick(next);
     const objects = roomRef.current?.querySelectorAll<HTMLElement>(`[data-k="${next}"]`);
     if (!objects?.length) return;
     objects.forEach(nudge);
@@ -121,7 +136,7 @@ export function OffHours() {
       style={place(spot)}
       onFocus={onFocus}
       onClick={(e) => {
-        setSelected(k);
+        pick(k, name);
         nudge(e.currentTarget);
         reveal(e.currentTarget);
       }}
@@ -157,6 +172,7 @@ export function OffHours() {
   };
   const extra = extras[selected];
   const item = o.items[selected];
+  const photos = ALBUMS[album.key];
 
   return (
     <section className={lightOn ? 'off' : 'off lights-off'} id="fuera" aria-labelledby="off-h">
@@ -214,11 +230,12 @@ export function OffHours() {
         <div className="dock">
           <div className="air" />
           <div className="top-desk">
-            <div className={extra ? 'sheet' : 'sheet solo'} ref={sheetRef}>
-              <div aria-live="polite">
+            <div className={photos ? 'sheet pics' : extra ? 'sheet' : 'sheet solo'} ref={sheetRef}>
+              <div className="tell" aria-live="polite">
                 <h3>{item.title}</h3>
                 <p className="bd">{item.text}</p>
               </div>
+              {photos && <Pile photos={photos} at={album.at} title={item.title} onOpen={() => setAlbumOpen(true)} />}
               {extra && <div className="ex">{extra}</div>}
               <div className="ft">
                 {selected === 'tape' && (
@@ -240,6 +257,16 @@ export function OffHours() {
         </div>
         <audio {...deck.audioProps} />
       </div>
+      {photos && (
+        <Album
+          photos={photos}
+          at={album.at}
+          title={item.title}
+          open={albumOpen}
+          onTurn={(at) => setAlbum({ ...album, at })}
+          onClose={() => setAlbumOpen(false)}
+        />
+      )}
     </section>
   );
 }

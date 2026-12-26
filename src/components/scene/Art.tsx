@@ -2,8 +2,9 @@
 
 /**
  * The window, with the red MRC 300 and its cases parked outside.
- * The bike is drawn over a side photo of the same model: both tyres stand on y=309 and
- * it stays within x 20–306, because Mañosa sits in front of everything right of that.
+ * The bike follows photos of the real one (public/img/fotos): black top case with a silver
+ * lid, hand guards, a strip of bright tape on the fork and no windscreen. Both tyres stand
+ * on y=309 and it stays within x 20–306, because Mañosa sits in front of the rest.
  * The page styles `.ray` (the beam) and `.head-l` (the lens) when the window is selected.
  */
 export function WindowWithMoto() {
@@ -139,7 +140,9 @@ export function WindowWithMoto() {
           <path d="M124.4 246.6h7" stroke="#8d909b" strokeWidth="2.6" strokeLinecap="round" />
           <path d="M50 186 73 180.5 110 197.5 112.3 219.4 106 202 60 192Z" fill="#17161c" />
           <path d="M108 198 142 203.5 150.5 211.5 156.5 214.5 156 243.5H150L128 222 112 219.5Z" fill="#1d1c22" />
-          <path d="M127 205.6 139.5 210.6" stroke="#aeb2bd" strokeWidth="1.8" />
+          <text x="124" y="207.4" transform="rotate(19 124 207.4)" fontFamily="Spline Sans,sans-serif" fontWeight="700" fontSize="5.4" fill="#e6e7ea">
+            MRC300
+          </text>
           <path d="M124.5 223.5 150 241.5" stroke="#26242b" strokeWidth="4.8" strokeLinecap="round" />
           <path d="M129.5 226.8 145 237.8" stroke="#d8322c" strokeWidth="2" />
           <path d="M109 204.5 128.5 218.5 112 219.5Z" fill="#d8322c" />
@@ -157,6 +160,7 @@ export function WindowWithMoto() {
           <circle cx="264.4" cy="267.2" r="1.9" fill="#565963" />
           <path d="M243.8 228.6 245 225.4 247.2 223.5 250.4 223.6 267.6 261 268 264.4 260.6 263.2Z" fill="#26242b" />
           <path d="M251 225.8 266.6 259.8" stroke="#6d6f7a" strokeWidth="1.6" />
+          <path d="M253.2 236.4 257.4 246" stroke="#dcf23c" strokeWidth="4.2" />
           <path d="M229 229.8 243.6 232.3" stroke="#17161c" strokeWidth="2" />
           <circle cx="228.6" cy="229.7" r="3" fill="#17161c" />
           <circle cx="246" cy="232.5" r="3.5" fill="#f08a2c" />
@@ -199,55 +203,57 @@ export function WindowWithMoto() {
             d="M222 157.5 226 153.2 229.5 154.8 236.5 162.5 240 167 244.3 181 244.5 187 238.5 190.6 233 191.8 229.8 189.6 224.2 177.6 221 165.5Z"
             fill="#1d1c22"
           />
-          <path d="M226.5 158.5 231 158.5 237 168 236 178.5 230 176.5Z" fill="#33343c" />
+          <path d="M224.6 158 230 157 234.8 163.8 233.6 169.4 227.6 168.2 224.2 162.6Z" fill="#c9ccd3" />
+          <path d="M226.6 162.6 232.2 164.6" stroke="#d8322c" strokeWidth="1.7" strokeLinecap="round" />
+          <path className="head-l" d="M238 164.4Q248.6 171 247.4 187.4L240 186.4 229.6 178.6 235.6 172.6Z" fill="#cfd2d8" />
+          <path d="M229.6 178.6 240 186.4 247.4 187.4" fill="none" stroke="#8d909b" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M235.8 174.6 246.8 180.6 246.6 185.6 240.4 184.6 232.6 178.6Z" fill="#8d909b" opacity=".45" />
+          <path d="M235.6 172.8 246.6 178.6" stroke="#fbf8f2" strokeWidth="1.5" opacity=".9" />
           <path
-            className="head-l"
-            d="M237.6 164.8Q247.6 170.6 246.6 187.4L240 186Q236.8 181 235.8 175 235.6 169 237.6 164.8Z"
-            fill="#cfd2d8"
-          />
-          <path
-            d="M235.9 189.3 243.1 185.6 254 185.1 267.8 187 278.3 189.9 289.7 192.6 293.5 193.4 286.6 195.9 271.1 197.5 257.9 196.9 245.4 197.1 238.8 197.8Z"
-            transform="rotate(18.5 237 191)"
-            fill="url(#scene-tank)"
-          />
-          <path
-            d="M293.5 193.4 286.6 195.9 271.1 197.5 257.9 196.9 245.4 197.1 238.8 197.8 238.5 196.3 245.4 195.6 257.9 195.3 271.1 195.8 285.6 194.4Z"
-            transform="rotate(18.5 237 191)"
+            d="M233.4 187.8 244.5 186.8 256 189.2 268.5 195.4 279.5 202.6 292 212 284 213.6 268 211 254 206.8 243 202.8 233.4 200.4Z"
             fill="#1d1c22"
           />
-          <path d="M236 187.4 244.5 187.8 255 190.8 263.5 195 249 194.2 236 193.2Z" fill="#1d1c22" />
-          <path d="M266 198 281 207" stroke="#ffb7a6" strokeWidth="1.8" strokeLinecap="round" />
+          <path
+            d="M237.6 195.6Q242 193.8 245.4 194.8L247 197.6 249.4 195.6Q254 196.2 257.4 197.8L258.6 201 261.6 199.6 266 201.8 268.6 205.4 271.4 204.2Q279.6 207.8 288.4 212L283.6 212.6 268.2 210 254.4 205.8 243.4 201.8 237.6 199.8Z"
+            fill="url(#scene-tank)"
+          />
+          <path d="M252.4 199.4h.1M275.4 208h.1" stroke="#1d1c22" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M254.8 193.8h.1M270.2 201.4h.1" stroke="#d8322c" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M265 207.2h.1M248.4 192.4h.1" stroke="#1d1c22" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M245 188.2 255.6 190.6 268 196.8 278.6 203.8" fill="none" stroke="#6d6f7a" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M258 205.3 270 208.7 279 210.3" fill="none" stroke="#ffb7a6" strokeWidth="1.3" strokeLinecap="round" />
           <path d="M204.5 151 213.5 152.5 216.5 165 221.6 165.4 220.8 171.2 210.5 170.4 207.5 163Z" fill="#17161c" />
           <path d="M211.2 152.1 213.5 152.5 216.5 165 221.6 165.4 221.3 167.4 214.6 166.8Z" fill="#3a3b44" />
-          <path d="M198.6 145.4 212 146.4 226 152.4 226.6 155.6 214 154.2 205 152.4 199 151Z" fill="#26242b" />
-          <path d="M198.6 145.4 212 146.4 226 152.4 225.4 154.4 211.5 148.5 198.8 147.5Z" fill="#565963" />
-          <path d="M212.6 149.4 220 152.4 220.8 154.6 213.2 153.4Z" fill="#d8322c" />
-          <circle cx="198.8" cy="148" r="2.2" fill="#aeb2bd" />
           <path d="M210.8 147 211.3 131" stroke="#1d1c22" strokeWidth="2.2" />
+          <path
+            d="M196.8 146.4Q198.4 143 203 143.2L216 145.4Q226.4 148.4 228.8 155.6 229.6 160.4 224.8 160.2L210 157.8Q199.6 156 197.2 151Z"
+            fill="#26242b"
+          />
+          <path d="M206.6 147.6 216.4 149.4Q223.6 151.8 225.4 156.8L212.2 154.8Q207.4 152.8 206.6 147.6Z" fill="#c9ccd3" />
+          <path d="M210.8 148.8l1.8 5.4M215 149.6l1.8 5.4M219 151.2l1.8 5" stroke="#565963" strokeWidth="1.5" />
+          <path d="M199.4 145.4Q200.8 144.4 203.4 144.6L215.6 146.8Q223.8 149.2 226.8 154.4" fill="none" stroke="#6d6f7a" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="198.8" cy="148.4" r="2.2" fill="#aeb2bd" />
           <rect x="207.6" y="113" width="7.6" height="18.4" rx="3.2" transform="rotate(7 211 131)" fill="#26242b" />
           <path d="M215.4 117.4 214.3 127.4" stroke="#8d909b" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M45.7 178.6 65.2 182 63.8 189.3 50.4 188.7Z" fill="#9c1d1d" />
           <path d="M49 181.6 62.4 184" stroke="#d8322c" strokeWidth="2" strokeLinecap="round" />
           <path d="M36 170.4 71 180.8 82 189.6M56.5 173 65.5 181.5" fill="none" stroke="#17161c" strokeWidth="2.4" strokeLinejoin="round" />
           <path d="M62.5 181 71 180 72.5 187.5 64 188.2Z" fill="#17161c" />
-          <path d="M30.8 165.2 72 176.5 71.5 180.5 30.4 168.3Z" fill="#3a3b44" />
-          <path d="M22.6 143 23.2 158Q24 163.5 30.5 165.5L70 176.8Q75.5 177.8 78 173L82.5 162 83 152 50 147Z" fill="#26242b" />
-          <path
-            d="M23.2 158Q24 163.5 30.5 165.5L70 176.8Q75.5 177.8 78 173L80 168Q76.5 172.5 71 171.8L32 161.5Q26 160.5 23.2 158Z"
-            fill="#1d1c22"
-          />
-          <path
-            d="M22.2 141Q21.6 143.6 24 144.4L50 147.6 72 152Q79.6 154.4 82.6 161L84 152 76 138 66 131 50 129.2 31.5 129Q29 129.3 27.5 132Z"
-            fill="#33343c"
-          />
-          <path d="M23.4 142.8 50 146.2 72 150.6Q78.6 152.8 82 158.8" fill="none" stroke="#565963" strokeWidth="1.6" />
-          <path d="M31.5 129 50 129.2 66 131 66 132.6 50 130.8 31 130.6Z" fill="#565963" />
-          <path d="M26.8 134.5 31.3 129 35 129.2 29.6 136.6Z" fill="#d8322c" />
-          <path
-            d="M66 131.6Q70 129.6 76.5 130.2 82.5 131 84.8 138L85.8 147.5Q86 152.6 82.6 153.6 79 154 76.5 149.5L72.2 137.5Z"
-            fill="#26242b"
-          />
-          <path d="M67.5 131.6Q71 130.4 76.5 130.9 81.5 131.8 83.8 138L84.6 143Q80.5 136.5 73.2 135.2Z" fill="#45464f" />
+          <path d="M30.4 167.6 73 174.8 72.4 179 30 171Z" fill="#3a3b44" />
+          <g transform="rotate(9 74 175)">
+            <path d="M23 142H80.5L75.5 170.5Q74.8 174 71.5 174H34Q30.6 174 29.8 170.8Z" fill="#26242b" />
+            <path d="M27.6 161.5 77 161.5 75.5 170.5Q74.8 174 71.5 174H34Q30.6 174 29.8 170.8Z" fill="#1d1c22" />
+            <path d="M31 146.5H60L52 158H33.6Z" fill="#3a3b44" />
+            <path d="M27.6 160.8H77" stroke="#565963" strokeWidth="1.4" />
+            <path d="M22.4 142.6 24.8 135.2Q25.6 132.8 28.4 132.8H75Q77.8 132.8 78.6 135.2L81 142.6Z" fill="#c9ccd3" />
+            <path d="M25.6 134.6Q26.6 132.8 28.4 132.8H75Q77 132.8 78 134.6Z" fill="#fbf8f2" />
+            <path d="M22.4 142.4H81" stroke="#8d909b" strokeWidth="2" />
+            <path d="M22.8 143.4 24.6 135Q25.4 132.2 28.4 132.2H31.4L29.6 143.4ZM81.4 143.4 79 135Q78.2 132.2 75 132.2H72L74 143.4Z" fill="#26242b" />
+            <rect x="75.5" y="129.5" width="11.5" height="24" rx="5.2" fill="#26242b" />
+            <path d="M79 131.8Q83.6 131.6 84.8 135.6V146" fill="none" stroke="#565963" strokeWidth="1.8" strokeLinecap="round" />
+            <rect x="48" y="140.6" width="9" height="6.6" rx="1.4" fill="#17161c" />
+            <path d="M50 142.6H55" stroke="#8d909b" strokeWidth="1.4" />
+          </g>
           <path
             d="M37.5 203.5 42.3 195Q43.8 192.4 48 192.3L95 193Q101.5 193.6 104.5 199L109.8 210Q112.2 222 111 233 109.8 242 105.6 247.4 102 251.8 96 251.6L72 248.5 46 239.5 28 231.5 25.4 224.5Z"
             fill="#33343c"
@@ -277,29 +283,39 @@ export function WindowWithMoto() {
     </svg>
   );
 }
-/** Mañosa, a calico, sitting on the window sill. */
+/** Mañosa, a long-haired calico, sitting on the window sill. Her patches follow her photos. */
 export function Manosa() {
   return (
     <svg viewBox="0 0 120 158" aria-hidden="true">
       <defs>
         <clipPath id="scene-manosa-head">
-          <path d="M33 44C28 26 28 14 32 6 42 10 50 17 55 24H67C72 17 80 10 90 6 94 14 94 26 89 44 90 62 78 72 61 72S32 62 33 44Z" />
+          <path d="M33 44C28 26 28 14 32 6 42 10 50 17 55 24H67C72 17 80 10 90 6 94 14 94 26 89 44L93 51 88.6 52.4 90.4 59.4 84.6 59.6 83.4 66C77 70.4 70 72 61 72S45 70.4 38.6 66L37.4 59.6 31.6 59.4 33.4 52.4 29 51Z" />
         </clipPath>
         <clipPath id="scene-manosa-body">
-          <path d="M32 154C14 150 18 124 26 106 30 90 36 76 44 66H78C88 76 94 92 97 106 104 126 108 150 90 154Z" />
+          <path d="M32 154C14 150 16 124 24 106 28 90 35 76 44 66H78C88 76 95 90 99 106 106 126 108 150 90 154Z" />
         </clipPath>
       </defs>
-      <g className="tail" fill="none" strokeWidth="12" strokeLinecap="round">
-        <path d="M86 148C104 150 111 164 106 182S108 212 118 210" stroke="#d98a3d" />
-        <path d="M105 186C103 202 109 212 118 210" stroke="#2f2b33" />
+      <g className="tail" fill="none" strokeLinecap="round">
+        <path d="M86 147C99 148 107 157 107.4 170" stroke="#d7964f" strokeWidth="14" />
+        <path d="M107.6 171C107.4 175 106.6 179 106 182 103 200 108 212 118 210" stroke="#2f2b33" strokeWidth="15" />
+        <path d="M109 180C107.4 192 109 201 114 206" stroke="#5d5052" strokeWidth="2.4" />
       </g>
       <g clipPath="url(#scene-manosa-body)">
         <path d="M10 60H112V158H10Z" fill="#f7f1e6" />
         <path d="M92 104C102 122 106 146 90 154H78C94 140 94 122 92 104Z" fill="#dfd2c0" />
-        <path d="M14 92C30 84 42 96 38 112 36 128 26 134 12 130Z" fill="#d98a3d" />
-        <path d="M76 72C94 74 106 96 102 118 92 122 84 112 84 100 84 90 74 84 76 72Z" fill="#2f2b33" />
-        <path d="M90 122C100 120 108 132 104 146L92 148C86 140 84 128 90 122Z" fill="#d98a3d" />
+        <path d="M44 62 36 84 39 90 31 102 35 108 28 120 31 128 24 138 27 146 20 158H8V60Z" fill="#2f2b33" />
+        <path d="M14 104 25 98 33 104 28 112 30 120 20 126 12 124Z" fill="#d7964f" />
+        <path d="M78 62 86 82 83 90 91 100 88 108 95 118 112 124V60Z" fill="#2f2b33" />
+        <path d="M112 118 95 116 91 126 95 134 90 146 98 158H114Z" fill="#d7964f" />
+        <path d="M112 134 100 132 97 142 104 150H114Z" fill="#54393a" />
       </g>
+      <path
+        d="M41 66 37 78 42.5 76 41 88 48 84 48.5 95 55.5 89 61 100 66.5 89 73.5 95 74 84 81 88 79.5 76 85 78 81 66Z"
+        fill="#fffaf0"
+        stroke="#e2d6c5"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
       <path
         d="M45 114C43 128 43 140 43 148M77 114C79 128 79 140 79 148M61 126V150"
         fill="none"
@@ -311,9 +327,13 @@ export function Manosa() {
       <path d="M46 157V152M52 157V152M71 157V152M77 157V152" stroke="#bcb0a4" strokeWidth="1.3" />
       <g clipPath="url(#scene-manosa-head)">
         <path d="M24 0H98V76H24Z" fill="#f7f1e6" />
-        <path d="M24 0H56C60 14 58 30 52 42 48 54 38 56 24 52Z" fill="#2f2b33" />
-        <path d="M98 0H64C62 14 64 28 70 38 74 52 84 56 98 50Z" fill="#d98a3d" />
-        <path d="M44 10C52 14 56 20 57 27 51 28 46 22 44 10Z" fill="#d98a3d" />
+        <path d="M24 24C34 22 46 26 53 34 57 40 55 48 50 52 43 57 34 57 26 53Z" fill="#d7964f" />
+        <path
+          d="M24 0H98V46C93 50 88 50 84.5 47 80 39 75 36 69.5 35.5L66 30 63.5 34 61 27 58 34 54.5 30C48 29 40 27 34 29L24 32Z"
+          fill="#2f2b33"
+        />
+        <path d="M58.5 24 61 35 63.8 24 61 16Z" fill="#d7964f" />
+        <path d="M44 16C47 18 50 22 51.5 26 47 26 44 22 44 16Z" fill="#d7964f" />
       </g>
       <path d="M36 27C34 20 34 16 35 12 41 15 46 20 49 25ZM86 27C88 20 88 16 87 12 81 15 76 20 73 25Z" fill="#e0a3a0" />
       <g className="eyes">
@@ -325,12 +345,13 @@ export function Manosa() {
         <circle cx="76" cy="40.5" r="1.3" fill="#fff" />
       </g>
       <g className="lids">
-        <ellipse cx="47" cy="43" rx="7.5" ry="7" fill="#2f2b33" />
-        <ellipse cx="75" cy="43" rx="7.5" ry="7" fill="#d98a3d" />
-        <path d="M41 44Q47 48 53 44" stroke="#8b8494" strokeWidth="1.5" fill="none" />
-        <path d="M69 44Q75 48 81 44" stroke="#8a4f1c" strokeWidth="1.5" fill="none" />
+        <ellipse cx="47" cy="43" rx="7.5" ry="7" fill="#d7964f" />
+        <ellipse cx="75" cy="43" rx="7.5" ry="7" fill="#2f2b33" />
+        <path d="M41 44Q47 48 53 44" stroke="#8a4f1c" strokeWidth="1.5" fill="none" />
+        <path d="M69 44Q75 48 81 44" stroke="#8b8494" strokeWidth="1.5" fill="none" />
       </g>
       <path d="M57 53H65L61 58Z" fill="#d88a8a" />
+      <path d="M56.6 53.2h.1M65 54h.1" stroke="#5d3b36" strokeWidth="1.7" strokeLinecap="round" />
       <path d="M61 58V61M61 61Q57 65 53 62M61 61Q65 65 69 62" fill="none" stroke="#5d4f50" strokeWidth="1.5" strokeLinecap="round" />
       <path d="M45 58 22 54M45 61 23 64M77 58 100 54M77 61 99 64" stroke="#fffaf0" strokeWidth="1" opacity=".85" />
     </svg>
@@ -362,14 +383,14 @@ export function Tape({ title, side }: { title: string; side: string }) {
             <circle cx="69" cy="85" r="17" />
             <g fill="#1d1916">
               <circle cx="69" cy="85" r="8" />
-              <path d="M66.500 69h5v7h-5zM66.500 94h5v7h-5zM53 82.500h7v5h-7zM78 82.500h7v5h-7z" />
+              <path d="M66.5 69h5v7h-5zM66.5 94h5v7h-5zM53 82.5h7v5h-7zM78 82.5h7v5h-7z" />
             </g>
           </g>
           <g className="reel">
             <circle cx="181" cy="85" r="17" />
             <g fill="#1d1916">
               <circle cx="181" cy="85" r="8" />
-              <path d="M178.500 69h5v7h-5zM178.500 94h5v7h-5zM165 82.500h7v5h-7zM190 82.500h7v5h-7z" />
+              <path d="M178.5 69h5v7h-5zM178.5 94h5v7h-5zM165 82.5h7v5h-7zM190 82.5h7v5h-7z" />
             </g>
           </g>
         </g>
@@ -478,12 +499,12 @@ export function Keyboard() {
     <svg aria-hidden="true" viewBox="0 0 250 32">
       <path d="M14 3H236L250 27H0Z" fill="#e9e0cf" />
       <path d="M0 27H250V31H0Z" fill="#a4957f" />
-      <path d="M19 8H231M14 14.500H236M9 21H241" stroke="#6d6358" strokeWidth="4.2" strokeDasharray="9 2.6" />
+      <path d="M19 8H231M14 14.5H236M9 21H241" stroke="#6d6358" strokeWidth="4.2" strokeDasharray="9 2.6" />
       <path d="M78 21H168" stroke="#6d6358" strokeWidth="4.2" />
     </svg>
   );
 }
-/** Popy, grey above and white below, asleep on the desk. */
+/** Popy, long-haired, grey above and white below, asleep on the desk. */
 export function Popy() {
   return (
     <svg viewBox="0 0 240 114" aria-hidden="true">
@@ -497,11 +518,11 @@ export function Popy() {
         </g>
         <path d="M214 96C214 110 178 109 146 107S100 103 88 106" fill="none" stroke="#868b95" strokeWidth="14" strokeLinecap="round" />
 
-        <path d="M93 105.500H88" stroke="#6f747e" strokeWidth="14" strokeLinecap="round" />
+        <path d="M93 105.5H88" stroke="#6f747e" strokeWidth="14" strokeLinecap="round" />
         <path d="M22 108C14 106 14 96 24 95L74 96C82 98 82 107 74 108Z" fill="#fbf6ec" />
         <path d="M22 107V101M29 107V101" stroke="#a5988a" strokeWidth="1.6" />
         <path
-          d="M14 74C12 58 14 44 19 35 29 38 37 44 42 50L62 49C67 42 75 36 86 33 91 44 92 58 89 74 87 93 71 102 51 102S15 93 14 74Z"
+          d="M14 74C12 58 14 44 19 35 29 38 37 44 42 50L62 49C67 42 75 36 86 33 91 44 92 58 89 74L96 79 90 81.4 92.4 88.4 85 88.6 83.4 95 76 94C69 99.4 61 102 51 102S34 99.4 27 94L19.6 95 18 88.6 10.6 88.4 13 81.4 7 79Z"
           fill="#a9aeb8"
         />
         <path d="M21 53C20 48 21 44 22 41 28 44 32 47 35 51ZM83 51C84 46 84 42 82 39 76 42 72 46 69 50Z" fill="#dba9a2" />
@@ -532,9 +553,9 @@ export function Games() {
       <g className="ol">
         <g className="bar-hl">
           <path d="M22 58 134 20" stroke="#b5291f" strokeWidth="8" strokeLinecap="round" />
-          <path d="M24 54.500 132 18" stroke="#ea6a55" strokeWidth="2" strokeLinecap="round" />
+          <path d="M24 54.5 132 18" stroke="#ea6a55" strokeWidth="2" strokeLinecap="round" />
           <path
-            d="M132 20.500C146 15 156 20 154 32 153 40 146 42 143 38"
+            d="M132 20.5C146 15 156 20 154 32 153 40 146 42 143 38"
             fill="none"
             stroke="#b5291f"
             strokeWidth="8"
@@ -546,7 +567,7 @@ export function Games() {
         <rect x="16" y="62" width="142" height="28" rx="2" fill="#d47a22" />
         <path d="M16 64a2 2 0 0 1 2-2H156a2 2 0 0 1 2 2V66H16Z" fill="#f2a85a" />
         <circle cx="33" cy="77" r="9" fill="none" stroke="#2b1a0c" strokeWidth="2" />
-        <path d="M29.500 71.500H32L37 82M33.500 75.500 29.500 82" fill="none" stroke="#2b1a0c" strokeWidth="2" />
+        <path d="M29.5 71.5H32L37 82M33.5 75.5 29.5 82" fill="none" stroke="#2b1a0c" strokeWidth="2" />
         <text x="50" y="81.5" fill="#2b1a0c" fontSize="14">
           Half-Life 2
         </text>

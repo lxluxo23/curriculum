@@ -9,6 +9,8 @@
 // sin edad, sin fecha de nacimiento, sin correo.
 // =====================================================================
 
+import type { PhotoId } from './data/photos';
+
 export type Lang = 'es' | 'en';
 export const LANGS: Lang[] = ['es', 'en'];
 
@@ -115,6 +117,9 @@ export interface Content {
     next: string;
     monitor: string;
     cassette: { side: string; play: string; pause: string; playing: string; paused: string; tracklist: string };
+    album: { photos: string; of: string; prev: string; next: string; close: string };
+    /** pie de cada foto; también es su texto alternativo */
+    captions: Record<PhotoId, string>;
   };
   cv: {
     title: string;
@@ -315,6 +320,24 @@ const es: Content = {
       playing: 'Sonando',
       paused: 'En pausa',
       tracklist: 'Lista de pistas',
+    },
+    album: { photos: 'fotos', of: 'de', prev: 'Foto anterior', next: 'Foto siguiente', close: 'Cerrar' },
+    captions: {
+      'las-dos': 'Mañosa adelante, Popy atrás',
+      'manosa-macetero': 'Mañosa en un macetero',
+      'manosa-cocina': 'Mañosa en la cocina',
+      'manosa-estufa': 'Mañosa frente a la estufa',
+      'manosa-notebook': 'Mañosa durmiendo junto al notebook',
+      'manosa-mouse': 'Mañosa en el mousepad, con una Monster al lado',
+      'manosa-techo': 'Mañosa en el techo',
+      'manosa-cerca': 'Mañosa de cerca',
+      'popy-moto': 'Popy en el asiento de la moto',
+      'popy-notebook': 'Popy durmiendo sobre el notebook',
+      'popy-techo': 'Popy en el techo',
+      'popy-macetero': 'Popy en un macetero',
+      'moto-nieve': 'La MRC 300 en la cordillera',
+      'monster-moto': 'Una Monster frente a la MRC 300',
+      'monster-nieve': 'Una Monster en la nieve',
     },
   },
   cv: {
@@ -615,6 +638,24 @@ const en: Content = {
       playing: 'Playing',
       paused: 'Paused',
       tracklist: 'Track list',
+    },
+    album: { photos: 'photos', of: 'of', prev: 'Previous photo', next: 'Next photo', close: 'Close' },
+    captions: {
+      'las-dos': 'Mañosa in front, Popy behind',
+      'manosa-macetero': 'Mañosa in a flowerpot',
+      'manosa-cocina': 'Mañosa in the kitchen',
+      'manosa-estufa': 'Mañosa by the wood stove',
+      'manosa-notebook': 'Mañosa asleep next to the laptop',
+      'manosa-mouse': 'Mañosa on the mouse pad, next to a Monster',
+      'manosa-techo': 'Mañosa on the roof',
+      'manosa-cerca': 'Mañosa up close',
+      'popy-moto': 'Popy on the motorcycle seat',
+      'popy-notebook': 'Popy asleep on the laptop',
+      'popy-techo': 'Popy on the roof',
+      'popy-macetero': 'Popy in a flowerpot',
+      'moto-nieve': 'The MRC 300 up in the Andes',
+      'monster-moto': 'A Monster in front of the MRC 300',
+      'monster-nieve': 'A Monster in the snow',
     },
   },
   cv: {

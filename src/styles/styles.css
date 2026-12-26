@@ -881,6 +881,246 @@ h2 {
   font-size: 0.94rem;
 }
 
+/* real photos: a little pile of prints on the sheet... */
+.sheet.pics {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  gap: 4px 30px;
+  padding: 24px 28px 20px 26px;
+}
+.pics .tell {
+  grid-column: 2;
+}
+.pics .ft {
+  grid-column: 2/-1;
+}
+.pile {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: end;
+  display: grid;
+  width: 140px;
+  margin-top: -66px;
+  border: 0;
+  padding: 0;
+  background: none;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.print {
+  grid-area: 1/1;
+  background: #fff;
+  padding: 7px 7px 0;
+  box-shadow:
+    0 1px 2px rgba(50, 28, 8, 0.35),
+    0 9px 14px -8px rgba(50, 28, 8, 0.6);
+  transition:
+    rotate 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+    translate 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.print:nth-child(1) {
+  rotate: 7deg;
+  translate: 7px 0;
+}
+.print:nth-child(2) {
+  rotate: -5deg;
+  translate: -5px 1px;
+}
+.print:nth-child(3) {
+  rotate: 1.5deg;
+}
+.pile:hover .print:nth-child(1) {
+  rotate: 12deg;
+  translate: 17px -1px;
+}
+.pile:hover .print:nth-child(2) {
+  rotate: -10deg;
+  translate: -14px 1px;
+}
+.pile:hover .print:nth-child(3) {
+  translate: 0 -4px;
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.print .n {
+  display: block;
+  padding: 7px 0 9px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--cobalt);
+}
+/* smaller prints where the screen is short on room */
+@media (max-width: 640px), (max-height: 500px) {
+  .sheet.pics {
+    gap: 4px 20px;
+    min-height: 0;
+    padding: 16px 18px 16px 16px;
+  }
+  .pile {
+    width: 100px;
+    margin-top: -44px;
+  }
+  .print {
+    padding: 5px 5px 0;
+  }
+  .print .n {
+    padding: 6px 0 7px;
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 640px) {
+  .sheet.pics {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .pics .ex {
+    grid-column: 2;
+  }
+  .sheet.pics:has(.ex) {
+    grid-template-rows: auto 1fr auto;
+  }
+  .pics:has(.ex) .pile {
+    grid-row: 1 / span 3;
+  }
+}
+@media (max-width: 350px) {
+  .sheet.pics {
+    column-gap: 16px;
+  }
+  .pile {
+    width: 82px;
+  }
+}
+
+/* ...and the album they open */
+.album {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 14px;
+  background: rgba(20, 25, 50, 0.88);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.album[open] {
+  display: grid;
+  place-items: center;
+}
+/* the page stays put behind it, and the scrollbar's strip goes dark too */
+html:has(.album[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background: #1b213f;
+}
+.big {
+  --cap: 72px;
+  width: min(100%, calc((100dvh - 40px - var(--cap)) * 0.8 + 24px), 700px);
+  margin: 0;
+  padding: 12px 12px 0;
+  background: #fff;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.65);
+}
+.big img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-size: cover;
+  animation: turn 0.28s ease-out;
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--from) * 36px));
+  }
+}
+.big figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: var(--cap);
+  padding: 12px 2px;
+}
+.big p {
+  flex: 1;
+  line-height: 1.35;
+}
+.big p span {
+  margin-left: 0.35em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.turn {
+  display: flex;
+  gap: 8px;
+}
+.turn button {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  background: none;
+  font-weight: 500;
+  font-size: 0.96rem;
+}
+.turn .shut {
+  padding: 0 14px;
+}
+.turn button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.album :focus-visible {
+  outline-color: var(--cobalt);
+}
+@media (max-width: 520px) {
+  .big {
+    --cap: 112px;
+  }
+  .big figcaption {
+    flex-wrap: wrap;
+  }
+  .big p,
+  .turn {
+    flex: 1 0 100%;
+  }
+  .turn .shut {
+    margin-left: auto;
+  }
+}
+/* a phone lying on its side: caption beside the photo */
+@media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+  .big {
+    display: grid;
+    grid-template-columns: auto 214px;
+    width: auto;
+    padding: 10px;
+  }
+  .big img {
+    width: auto;
+    height: calc(100dvh - 48px);
+  }
+  .big figcaption {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 4px 4px 0 18px;
+  }
+  .big p {
+    flex: none;
+  }
+}
+
 /* ---------- trayectoria ---------- */
 .cv {
   padding: 88px 0 72px;
