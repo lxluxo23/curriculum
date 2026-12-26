@@ -35,14 +35,18 @@ export const CHIPS = ['whoami', 'now', 'projects', 'hobbies', 'neofetch', 'help'
 export type SecretKind = 'donut' | 'cat' | 'roach';
 
 /** Hidden commands that open the secret window (not in help or Tab completion). */
-const SECRETS: Record<string, SecretKind> = {
-  donut: 'donut', dona: 'donut',
-  oiia: 'cat', gato: 'cat', cat: 'cat',
-  cucaracha: 'roach', roach: 'roach',
-};
+const SECRETS = new Map<string, SecretKind>([
+  ['donut', 'donut'],
+  ['dona', 'donut'],
+  ['oiia', 'cat'],
+  ['gato', 'cat'],
+  ['cat', 'cat'],
+  ['cucaracha', 'roach'],
+  ['roach', 'roach'],
+]);
 
 export function secretKind(cmd: string): SecretKind | undefined {
-  return SECRETS[cmd];
+  return SECRETS.get(cmd);
 }
 
 /** Ask the secret window to open (it listens for this event on window). */

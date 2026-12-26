@@ -6,23 +6,20 @@ export function Now() {
   const { t } = useLang();
   const n = t.now;
   return (
-    <section className="block now" id="estos-dias" aria-labelledby="now-h">
+    <section className="now" id="estos-dias" aria-labelledby="now-h">
       <div className="wrap">
         <aside className="sticky">
-          <span className="date">{n.updated}</span>
           {n.sticky}
+          <small>{n.updated}</small>
         </aside>
-        <p className="side-note">
-          <Rich text={n.side} />
-        </p>
-        <div className="now-body">
+        <div>
           <h2 id="now-h">{n.title}</h2>
           <p className="where">
             <Rich text={n.where} />
           </p>
-          <ul className="now-list">
-            {n.items.map((item, i) => (
-              <li key={i} className="doing">
+          <ul>
+            {n.items.map((item) => (
+              <li key={item}>
                 <Rich text={item} />
               </li>
             ))}

@@ -19,7 +19,6 @@ export const LINKS = {
   linkedin: 'https://www.linkedin.com/in/lcespedessep',
   linkedinLabel: 'linkedin.com/in/lcespedessep',
   site: 'lcespedes.dev',
-  // No encontré el link directo de la ficha; esta búsqueda llega a la app.
   monsterCounter: 'https://play.google.com/store/apps/details?id=com.monstercounter.app',
 };
 
@@ -33,8 +32,9 @@ export interface Project {
   where: string;
   text: string;
   tech: string;
+  /** versión más sobria para el CV impreso */
+  printText?: string;
   link?: { href: string; label: string };
-  can?: boolean;
 }
 
 export interface Job {
@@ -42,7 +42,8 @@ export interface Job {
   company: string;
   client?: string;
   role: string;
-  work: string;
+  /** el trabajo actual no lo lleva: se cuenta en «Estos días» y en print.currentJob */
+  work?: string;
   current?: boolean;
 }
 
@@ -57,16 +58,12 @@ export interface ToolGroup {
   highlight?: boolean;
 }
 
-export type OffIcon = 'moto' | 'cats' | 'linux' | 'games';
+/** Lo que se puede tocar en la habitación de «Fuera de horario». */
+export type OffKey = 'cats' | 'moto' | 'monster' | 'tape' | 'linux' | 'games';
 
 export interface OffItem {
-  id: 'moto' | 'cats' | 'linux' | 'monster' | 'games';
-  icon?: OffIcon;
   title: string;
   text: string;
-  note?: string;
-  /** games list; the `fav` one gets the lambda */
-  games?: { name: string; note?: string; fav?: boolean }[];
 }
 
 export interface Content {
@@ -74,12 +71,13 @@ export interface Content {
   ui: {
     skip: string;
     navLabel: string;
-    nav: { estosDias: string; cosas: string; fuera: string; trayectoria: string };
+    nav: { estosDias: string; cosas: string; cosasMore: string; fuera: string; trayectoria: string };
     langLabel: string;
   };
   hero: {
-    hi: string;
-    sub: string;
+    /** título y bajada, un renglón por elemento */
+    hi: string[];
+    sub: string[];
     lede: string;
     tag: string;
   };
@@ -96,35 +94,33 @@ export interface Content {
     sticky: string;
     where: string;
     items: string[];
-    side: string;
   };
   made: {
     title: string;
     lede: string;
+    /** «Trabajo, con Rust, Tauri y Vue» */
     uses: string;
+    and: string;
     projects: Project[];
   };
   off: {
     title: string;
     lede: string;
-    items: OffItem[];
+    items: Record<OffKey, OffItem>;
+    /** nombre accesible de cada objeto del dibujo */
+    objects: { moto: string; popy: string; manosa: string; monster: string; tape: string; linux: string; games: string; lamp: string };
+    /** el favorito lleva la lambda */
+    games: { name: string; note?: string; fav?: boolean }[];
     tally: string;
-    cassette: {
-      title: string;
-      side: string;
-      text: string;
-      play: string;
-      pause: string;
-      prev: string;
-      next: string;
-      playing: string;
-      paused: string;
-      tracklist: string;
-    };
+    next: string;
+    monitor: string;
+    cassette: { side: string; play: string; pause: string; playing: string; paused: string; tracklist: string };
   };
   cv: {
     title: string;
     lede: string;
+    /** remite a «Estos días» en el trabajo actual */
+    detail: string;
     jobs: Job[];
     eduTitle: string;
     education: Education[];
@@ -136,11 +132,14 @@ export interface Content {
   footer: {
     sign: string;
     text: string;
+    or: string;
     fine: string;
   };
   print: {
     profileTitle: string;
     profile: string;
+    /** viñetas del trabajo actual en el CV impreso */
+    currentJob: string[];
     expTitle: string;
     projectsTitle: string;
     eduTitle: string;
@@ -174,6 +173,7 @@ export interface Content {
     tabs: { donut: string; cat: string; roach: string };
     hint: string;
     loading: string;
+    error: string;
   };
 }
 
@@ -192,15 +192,16 @@ const es: Content = {
     navLabel: 'Secciones',
     nav: {
       estosDias: 'Estos días',
-      cosas: 'Cosas hechas',
+      cosas: 'Cosas',
+      cosasMore: ' hechas',
       fuera: 'Fuera de horario',
       trayectoria: 'Trayectoria',
     },
     langLabel: 'Idioma',
   },
   hero: {
-    hi: 'Hola, soy Luis.',
-    sub: 'Desarrollador de software. Trabajo con agentes de IA.',
+    hi: ['Hola,', 'soy Luis.'],
+    sub: ['Desarrollador de software.', 'Trabajo con agentes de IA.'],
     lede:
       'Vengo del backend, con varios años de Java y Spring. Hoy me dedico a los agentes de IA: los diseño, los conecto con otros sistemas y reviso cómo responden.',
     tag: 'Desde Chile, trabajando remoto',
@@ -220,15 +221,14 @@ const es: Content = {
     items: [
       'Desarrollo **agentes de IA** para atención de clientes por voz y chat: un orquestador con sub-agentes especialistas, como el de viajes con mascotas o el de selección de asientos.',
       'Escribo las **APIs y Lambdas** que ejecutan las acciones de los agentes, integradas con los sistemas de reservas.',
-      'Evalúo y observo: baterías de prueba y regresión, auditoría y categorización de conversaciones con LLM, trazas y costos de tokens.',
-      'Herramientas internas y servidores **MCP**. Paso el día con **Claude Code** y flujos multi-agente.',
+      'Paso el día con **Claude Code** y flujos multi-agente.',
     ],
-    side: 'Por las tardes, un CRM para un estudio contable, con **Claude** metido en los procesos.',
   },
   made: {
     title: 'Cosas que he hecho',
     lede: 'Algunas son trabajo, otras son por gusto.',
-    uses: 'Con:',
+    uses: 'con',
+    and: 'y',
     projects: [
       {
         id: 'agentes',
@@ -258,65 +258,60 @@ const es: Content = {
         text: 'Una app Android para registrar y coleccionar latas de Monster. Está en Google Play; la comunidad pide sabores nuevos y yo los agrego.',
         tech: 'Expo, React Native, Supabase',
         link: { href: LINKS.monsterCounter, label: 'Ver en Google Play' },
-        can: true,
       },
       {
         id: 'mcp',
         title: 'Servidores MCP',
         where: 'trabajo y propio',
         text: 'Herramientas que les dan a los agentes acceso a datos y sistemas.',
-        tech: 'MCP, TypeScript, Rust, Python',
+        tech: 'TypeScript, Rust, Python',
       },
       {
         id: 'addons',
         title: 'Addons de World of Warcraft',
         where: 'hobby',
         text: 'Pequeñas mejoras a la interfaz del juego cuando algo me molesta.',
+        printText: 'Pequeñas mejoras a la interfaz del juego.',
         tech: 'Lua',
       },
     ],
   },
   off: {
     title: 'Fuera de horario',
-    lede: 'Lo que hago cuando no estoy programando.',
-    items: [
-      { id: 'monster', title: 'Monster', text: 'Colecciono las latas.' },
-      {
-        id: 'cats',
-        icon: 'cats',
-        title: 'Mañosa y Popy',
-        text: 'Mis dos gatas. Mañosa tiene 17 años y Popy 9; ellas mandan en la casa.',
-      },
-      { id: 'moto', icon: 'moto', title: 'Moto', text: 'Ando en una MRC 300.' },
-      {
-        id: 'linux',
-        icon: 'linux',
-        title: 'Linux',
-        text: 'Uso CachyOS como sistema principal.',
-      },
-      {
-        id: 'games',
-        icon: 'games',
-        title: 'Juegos',
-        text: 'Half-Life 2 es mi favorito indiscutible. Lo demás va rotando.',
-        games: [
-          { name: 'Half-Life 2', note: 'el favorito', fav: true },
-          { name: 'World of Warcraft', note: 'con addons en Lua' },
-          { name: 'League of Legends' },
-          { name: 'Counter-Strike 2' },
-          { name: 'Warframe' },
-        ],
-      },
+    lede: 'Toca lo que quieras. Hasta la lámpara.',
+    items: {
+      cats: { title: 'Mañosa y Popy', text: 'Mis dos gatas. Mañosa tiene 17 años y Popy 9; ellas mandan en la casa.' },
+      moto: { title: 'Moto', text: 'Ando en una MRC 300 roja, una enduro con maletas.' },
+      monster: { title: 'Monster', text: 'Colecciono las latas.' },
+      tape: { title: 'En rotación', text: 'YMO «Technopolis», Telan Devik, synthwave y chiptune.' },
+      linux: { title: 'Linux', text: 'Uso CachyOS como sistema principal.' },
+      games: { title: 'Juegos', text: 'Half-Life 2 es mi favorito indiscutible. Lo demás va rotando.' },
+    },
+    objects: {
+      moto: 'Moto, en la ventana',
+      manosa: 'Mañosa, en la ventana',
+      popy: 'Popy, durmiendo',
+      monster: 'Latas de Monster',
+      tape: 'Casete',
+      linux: 'Monitor con CachyOS',
+      games: 'Juegos',
+      lamp: 'Lámpara',
+    },
+    games: [
+      { name: 'Half-Life 2', note: 'el favorito', fav: true },
+      { name: 'World of Warcraft', note: 'con addons en Lua' },
+      { name: 'League of Legends' },
+      { name: 'Counter-Strike 2' },
+      { name: 'Killing Floor 1 y 2' },
+      { name: 'Warframe' },
     ],
     tally: 'perdí la cuenta',
+    next: 'Siguiente',
+    monitor: 'sistema principal',
     cassette: {
-      title: 'En rotación',
-      side: 'lado A, en repetición',
-      text: 'YMO «Technopolis», Telan Devik, synthwave y chiptune.',
+      side: 'lado A',
       play: 'Darle play',
       pause: 'Pausa',
-      prev: 'Pista anterior',
-      next: 'Pista siguiente',
       playing: 'Sonando',
       paused: 'En pausa',
       tracklist: 'Lista de pistas',
@@ -325,13 +320,13 @@ const es: Content = {
   cv: {
     title: 'Trayectoria',
     lede: 'La versión corta. Si necesitas el CV completo, está el botón.',
+    detail: 'El detalle está en',
     jobs: [
       {
         period: '2025 → hoy',
         company: 'NTT DATA',
         client: 'cliente: LATAM Airlines',
         role: 'Software Engineer, IA y Cloud',
-        work: 'Agentes de IA sobre AWS Bedrock, APIs y Lambdas para sus acciones, evaluación y observabilidad.',
         current: true,
       },
       {
@@ -400,18 +395,25 @@ const es: Content = {
       },
       { name: 'Infra', items: ['Docker', 'Kubernetes', 'CI/CD', 'Linux', 'Git'] },
     ],
-    cvButton: 'Descargar / imprimir CV',
-    cvHint: 'Abre el diálogo de impresión; elige «Guardar como PDF» para tener el archivo.',
+    cvButton: 'Imprimir o guardar en PDF',
+    cvHint: 'Se abre el diálogo de impresión.',
   },
   footer: {
     sign: 'Gracias por pasar.',
-    text: '¿Preguntas o ideas? Escríbeme por GitHub o LinkedIn.',
+    text: '¿Preguntas o ideas? Escríbeme por',
+    or: 'o',
     fine: 'Hecho por Luis, en Chile.',
   },
   print: {
     profileTitle: 'Perfil',
     profile:
       'Desarrollador de software en Chile. Vengo del backend, con varios años de Java y Spring; hoy trabajo con agentes de IA: los diseño, los conecto con otros sistemas y los evalúo.',
+    currentJob: [
+      'Agentes de IA para atención de clientes por voz y chat: un orquestador con sub-agentes especialistas (viajes con mascotas, selección de asientos) que puede hacer cambios en las reservas.',
+      'APIs y Lambdas que ejecutan las acciones de los agentes, integradas con los sistemas de reservas.',
+      'Evaluación y observabilidad: pruebas y regresión, auditoría y categorización de conversaciones con LLM, trazas y costos de tokens.',
+      'Herramientas internas y servidores MCP; trabajo con Claude Code y flujos multi-agente.',
+    ],
     expTitle: 'Experiencia',
     projectsTitle: 'Proyectos',
     eduTitle: 'Formación',
@@ -447,7 +449,7 @@ const es: Content = {
       'Sistema ...... CachyOS',
       'Monster ...... colecciono las latas (perdí la cuenta)',
       'Música ....... YMO «Technopolis», Telan Devik, synthwave',
-      'Juegos ....... Half-Life 2 (favorito), WoW, LoL, CS2, Warframe',
+      'Juegos ....... Half-Life 2 (favorito), WoW, LoL, CS2, Killing Floor 1 y 2, Warframe',
     ],
     stackHead: 'Herramientas:',
     neofetch: [
@@ -476,6 +478,7 @@ const es: Content = {
     tabs: { donut: 'dona', cat: 'gato', roach: 'cucaracha' },
     hint: 'Arrastra para girarla. Esc para cerrar.',
     loading: 'cargando…',
+    error: 'No se pudo mostrar el modelo 3D en este navegador.',
   },
 };
 
@@ -489,15 +492,16 @@ const en: Content = {
     navLabel: 'Sections',
     nav: {
       estosDias: 'These days',
-      cosas: "Things I've made",
+      cosas: 'Things',
+      cosasMore: " I've made",
       fuera: 'Off hours',
       trayectoria: 'Career',
     },
     langLabel: 'Language',
   },
   hero: {
-    hi: "Hi, I'm Luis.",
-    sub: 'Software developer. I work with AI agents.',
+    hi: ['Hi,', "I'm Luis."],
+    sub: ['Software developer.', 'I work with AI agents.'],
     lede:
       'I come from backend, with several years of Java and Spring. These days I work on AI agents: I design them, connect them to other systems and review how they respond.',
     tag: 'From Chile, working remotely',
@@ -517,15 +521,14 @@ const en: Content = {
     items: [
       'I develop **AI agents** for customer service over voice and chat: an orchestrator with specialist sub-agents, like the one for traveling with pets or the one for seat selection.',
       "I write the **APIs and Lambdas** that carry out the agents' actions, integrated with the booking systems.",
-      'I evaluate and observe: test and regression suites, LLM-based auditing and categorization of conversations, traces and token costs.',
-      'Internal tools and **MCP** servers. I spend the day in **Claude Code** and multi-agent workflows.',
+      'I spend the day in **Claude Code** and multi-agent workflows.',
     ],
-    side: 'In the evenings, a CRM for an accounting firm, with **Claude** woven into the workflow.',
   },
   made: {
     title: "Things I've made",
     lede: 'Some are work, some are for fun.',
-    uses: 'With:',
+    uses: 'with',
+    and: 'and',
     projects: [
       {
         id: 'agentes',
@@ -555,65 +558,60 @@ const en: Content = {
         text: "An Android app to log and collect Monster cans. It's on Google Play; the community asks for new flavors and I add them.",
         tech: 'Expo, React Native, Supabase',
         link: { href: LINKS.monsterCounter, label: 'Get it on Google Play' },
-        can: true,
       },
       {
         id: 'mcp',
         title: 'MCP servers',
         where: 'work and my own',
         text: 'Tools that give agents access to data and systems.',
-        tech: 'MCP, TypeScript, Rust, Python',
+        tech: 'TypeScript, Rust, Python',
       },
       {
         id: 'addons',
         title: 'World of Warcraft addons',
         where: 'hobby',
         text: 'Small improvements to the game UI whenever something bugs me.',
+        printText: 'Small improvements to the game UI.',
         tech: 'Lua',
       },
     ],
   },
   off: {
     title: 'Off hours',
-    lede: 'What I do when I am not coding.',
-    items: [
-      { id: 'monster', title: 'Monster', text: 'I collect the cans.' },
-      {
-        id: 'cats',
-        icon: 'cats',
-        title: 'Mañosa & Popy',
-        text: 'My two cats. Mañosa is 17 and Popy is 9; they run the house.',
-      },
-      { id: 'moto', icon: 'moto', title: 'Motorcycle', text: 'I ride an MRC 300.' },
-      {
-        id: 'linux',
-        icon: 'linux',
-        title: 'Linux',
-        text: 'I use CachyOS as my main system.',
-      },
-      {
-        id: 'games',
-        icon: 'games',
-        title: 'Games',
-        text: 'Half-Life 2 is my undisputed favorite. The rest rotates.',
-        games: [
-          { name: 'Half-Life 2', note: 'the favorite', fav: true },
-          { name: 'World of Warcraft', note: 'with Lua addons' },
-          { name: 'League of Legends' },
-          { name: 'Counter-Strike 2' },
-          { name: 'Warframe' },
-        ],
-      },
+    lede: 'Touch whatever you like. Even the lamp.',
+    items: {
+      cats: { title: 'Mañosa & Popy', text: 'My two cats. Mañosa is 17 and Popy is 9; they run the house.' },
+      moto: { title: 'Motorcycle', text: 'I ride a red MRC 300, an enduro with side cases.' },
+      monster: { title: 'Monster', text: 'I collect the cans.' },
+      tape: { title: 'On rotation', text: 'YMO "Technopolis", Telan Devik, synthwave and chiptune.' },
+      linux: { title: 'Linux', text: 'I use CachyOS as my main system.' },
+      games: { title: 'Games', text: 'Half-Life 2 is my undisputed favorite. The rest rotates.' },
+    },
+    objects: {
+      moto: 'Motorcycle, outside the window',
+      manosa: 'Mañosa, on the window sill',
+      popy: 'Popy, asleep',
+      monster: 'Monster cans',
+      tape: 'Cassette',
+      linux: 'Monitor running CachyOS',
+      games: 'Games',
+      lamp: 'Lamp',
+    },
+    games: [
+      { name: 'Half-Life 2', note: 'the favorite', fav: true },
+      { name: 'World of Warcraft', note: 'with Lua addons' },
+      { name: 'League of Legends' },
+      { name: 'Counter-Strike 2' },
+      { name: 'Killing Floor 1 and 2' },
+      { name: 'Warframe' },
     ],
     tally: 'lost count',
+    next: 'Next',
+    monitor: 'main system',
     cassette: {
-      title: 'On rotation',
-      side: 'side A, on repeat',
-      text: 'YMO "Technopolis", Telan Devik, synthwave and chiptune.',
+      side: 'side A',
       play: 'Press play',
       pause: 'Pause',
-      prev: 'Previous track',
-      next: 'Next track',
       playing: 'Playing',
       paused: 'Paused',
       tracklist: 'Track list',
@@ -622,13 +620,13 @@ const en: Content = {
   cv: {
     title: 'Career',
     lede: 'The short version. If you need the full CV, there is a button for that.',
+    detail: 'More in',
     jobs: [
       {
         period: '2025 → today',
         company: 'NTT DATA',
         client: 'client: LATAM Airlines',
         role: 'Software Engineer, AI and Cloud',
-        work: 'AI agents on AWS Bedrock, the APIs and Lambdas behind their actions, evaluation and observability.',
         current: true,
       },
       {
@@ -700,18 +698,25 @@ const en: Content = {
       },
       { name: 'Infra', items: ['Docker', 'Kubernetes', 'CI/CD', 'Linux', 'Git'] },
     ],
-    cvButton: 'Download / print CV',
-    cvHint: 'Opens the print dialog; choose "Save as PDF" to get the file.',
+    cvButton: 'Print or save as PDF',
+    cvHint: 'This opens the print dialog.',
   },
   footer: {
     sign: 'Thanks for stopping by.',
-    text: 'Questions or ideas? Reach me on GitHub or LinkedIn.',
+    text: 'Questions or ideas? Reach me on',
+    or: 'or',
     fine: 'Made by Luis, in Chile.',
   },
   print: {
     profileTitle: 'Profile',
     profile:
       'Software developer in Chile. I come from backend, with several years of Java and Spring; today I work with AI agents: I design them, connect them to other systems and evaluate them.',
+    currentJob: [
+      'AI agents for customer service over voice and chat: an orchestrator with specialist sub-agents (traveling with pets, seat selection) that can make changes to bookings.',
+      "APIs and Lambdas that carry out the agents' actions, integrated with the booking systems.",
+      'Evaluation and observability: testing and regression, LLM-based auditing and categorization of conversations, traces and token costs.',
+      'Internal tools and MCP servers; I work with Claude Code and multi-agent workflows.',
+    ],
     expTitle: 'Experience',
     projectsTitle: 'Projects',
     eduTitle: 'Education',
@@ -742,12 +747,12 @@ const en: Content = {
     projectsFoot: `More code at ${LINKS.githubLabel}`,
     cvFoot: 'Details in the Career section.',
     hobbies: [
-      'Moto ......... MRC 300',
+      'Motorcycle ... MRC 300',
       'Cats ......... Mañosa (17) and Popy (9)',
       'System ....... CachyOS',
       'Monster ...... I collect the cans (lost count)',
       'Music ........ YMO "Technopolis", Telan Devik, synthwave',
-      'Games ........ Half-Life 2 (favorite), WoW, LoL, CS2, Warframe',
+      'Games ........ Half-Life 2 (favorite), WoW, LoL, CS2, Killing Floor 1 and 2, Warframe',
     ],
     stackHead: 'Tools:',
     neofetch: [
@@ -776,6 +781,7 @@ const en: Content = {
     tabs: { donut: 'donut', cat: 'cat', roach: 'cockroach' },
     hint: 'Drag to spin it. Esc to close.',
     loading: 'loading…',
+    error: 'The 3D model could not be shown in this browser.',
   },
 };
 

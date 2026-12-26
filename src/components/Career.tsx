@@ -5,57 +5,56 @@ export function Career() {
   const { t } = useLang();
   const c = t.cv;
   return (
-    <section className="block" id="trayectoria" aria-labelledby="cv-h">
+    <section className="cv" id="trayectoria" aria-labelledby="cv-h">
       <div className="wrap">
         <div className="head">
           <h2 id="cv-h">{c.title}</h2>
-          <p>{c.lede}</p>
+          <p className="lede">{c.lede}</p>
         </div>
-        <div className="cv-sheet">
-          <div className="main-col">
-          <ol className="timeline">
+        <div className="cv-page">
+          <div>
             {c.jobs.map((j) => (
-              <li key={j.company + j.period} className={j.current ? 'current' : undefined}>
+              <article key={j.company + j.period} className={j.current ? 'job cur' : 'job'}>
                 <span className="yr">{j.period}</span>
                 <div>
                   <h3>{j.company}</h3>
-                  <div className="role">
-                    {j.role}
-                    {j.client && <span className="client"> · {j.client}</span>}
-                  </div>
-                  <div className="what">{j.work}</div>
+                  <p className="r">{j.role}</p>
+                  {j.current ? (
+                    <p className="w">
+                      <span className="cap">{j.client}</span>. {c.detail} <a href="#estos-dias">{t.now.title}</a>.
+                    </p>
+                  ) : (
+                    <p className="w">{j.work}</p>
+                  )}
                 </div>
-              </li>
+              </article>
             ))}
-          </ol>
-            <h3 className="edu-h">{c.eduTitle}</h3>
-            <ul className="edu">
-              {c.education.map((e) => (
-                <li key={e.title}>
-                  {e.title}
-                  <small>{e.place}</small>
-                </li>
-              ))}
-            </ul>
           </div>
-          <div className="side-col">
-            <h3>{c.toolsTitle}</h3>
-            {c.tools.map((g) => (
-              <div key={g.name} className={g.highlight ? 'tool-group hi' : 'tool-group'}>
-                <h4>{g.name}</h4>
-                <ul className="tools">
-                  {g.items.map((it) => (
-                    <li key={it}>{it}</li>
-                  ))}
-                </ul>
-              </div>
+          <div>
+            <h3 className="t">{c.toolsTitle}</h3>
+            <dl className="tools">
+              {c.tools.map((g) => (
+                <div key={g.name} className={g.highlight ? 'ia' : undefined}>
+                  <dt>{g.name}</dt>
+                  <dd>{g.items.join(', ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="edu">
+            <h3 className="t">{c.eduTitle}</h3>
+            {c.education.map((e) => (
+              <p key={e.title}>
+                {e.title}
+                <span>{e.place}</span>
+              </p>
             ))}
+          </div>
+          <div className="dl">
             <button type="button" className="btn" onClick={() => window.print()} aria-describedby="cv-hint">
               {c.cvButton}
             </button>
-            <p className="cv-hint" id="cv-hint">
-              {c.cvHint}
-            </p>
+            <p id="cv-hint">{c.cvHint}</p>
           </div>
         </div>
       </div>

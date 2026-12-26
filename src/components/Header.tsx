@@ -4,9 +4,10 @@ import { useLang } from '../i18n/useLang';
 export function Header() {
   const { t, lang, setLang } = useLang();
   const nav = t.ui.nav;
-  const items: [string, string][] = [
+  // The second label is dropped on phones so the menu fits on one line.
+  const items: [string, string, string?][] = [
     ['estos-dias', nav.estosDias],
-    ['cosas', nav.cosas],
+    ['cosas', nav.cosas, nav.cosasMore],
     ['fuera', nav.fuera],
     ['trayectoria', nav.trayectoria],
   ];
@@ -17,12 +18,13 @@ export function Header() {
       </a>
       <div className="wrap">
         <a className="mark" href="#inicio">
-          Luis <small>lcespedes.dev</small>
+          Luis
         </a>
-        <nav className="sections" aria-label={t.ui.navLabel}>
-          {items.map(([id, label]) => (
+        <nav className="nav" aria-label={t.ui.navLabel}>
+          {items.map(([id, label, more]) => (
             <a key={id} href={`#${id}`}>
               {label}
+              {more && <span className="mas">{more}</span>}
             </a>
           ))}
         </nav>

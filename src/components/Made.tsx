@@ -1,41 +1,72 @@
+import type { Project } from '../content';
 import { useLang } from '../i18n/useLang';
 
-function Can() {
+const TRIO = ['ultra-violet', 'ultra-fiesta-mango', 'original-green'];
+
+/** "Trabajo, con Rust, Tauri y Vue" */
+function Tech({ project }: { project: Project }) {
+  const { t } = useLang();
+  const { uses, and } = t.made;
+  const list = project.tech.replace(/, ([^,]+)$/, ` ${and} $1`);
   return (
-    <div className="can" aria-hidden="true">
-      <img src="/img/latas/ultra-zero-white.webp" alt="" loading="lazy" decoding="async" width="250" height="625" />
-    </div>
+    <p className="tech">
+      {project.where}, {uses} {list}
+    </p>
   );
 }
 
-/** "Cosas que he hecho": ruled index cards, slightly crooked on the desk. */
+function Item({ project }: { project: Project }) {
+  return (
+    <article className="item">
+      <h3>{project.title}</h3>
+      <p className="tx">{project.text}</p>
+      <Tech project={project} />
+    </article>
+  );
+}
+
+/** "Cosas que he hecho": one featured sheet, the rest as plain text. */
 export function Made() {
   const { t } = useLang();
   const m = t.made;
+  // The airline agents are told in "Estos días", so they are not repeated here.
+  const pick = (...ids: string[]) => m.projects.filter((p) => ids.includes(p.id));
+  const [featured] = pick('monster');
   return (
-    <section className="block" id="cosas" aria-labelledby="made-h">
+    <section className="made" id="cosas" aria-labelledby="made-h">
       <div className="wrap">
         <div className="head">
           <h2 id="made-h">{m.title}</h2>
-          <p>{m.lede}</p>
+          <p className="lede">{m.lede}</p>
         </div>
-        <div className="cards">
-          {m.projects.map((p) => (
-            <article key={p.id} className={p.can ? 'card has-can' : 'card'}>
-              <span className="where">{p.where}</span>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-              <div className="uses">
-                <b>{m.uses}</b> {p.tech}
-                {p.link && (
-                  <a className="store" href={p.link.href} target="_blank" rel="noopener">
-                    {p.link.label} →
-                  </a>
-                )}
-              </div>
-              {p.can && <Can />}
-            </article>
-          ))}
+        <div className="grid">
+          <article className="feat">
+            <div>
+              <h3>{featured.title}</h3>
+              <p className="tx">{featured.text}</p>
+              <Tech project={featured} />
+              {featured.link && (
+                <a className="btn" href={featured.link.href} target="_blank" rel="noopener">
+                  {featured.link.label}
+                </a>
+              )}
+            </div>
+            <div className="trio" aria-hidden="true">
+              {TRIO.map((c) => (
+                <img key={c} src={`/img/latas/${c}.webp`} alt="" loading="lazy" decoding="async" width="250" height="625" />
+              ))}
+            </div>
+          </article>
+          <div className="side">
+            {pick('observabilidad', 'crm').map((p) => (
+              <Item key={p.id} project={p} />
+            ))}
+          </div>
+          <div className="small">
+            {pick('mcp', 'addons').map((p) => (
+              <Item key={p.id} project={p} />
+            ))}
+          </div>
         </div>
       </div>
     </section>

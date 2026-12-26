@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   build: {
-    // three.js lives in a lazy chunk that only loads for the terminal donut.
+    // three.js lives in a lazy chunk, used by the terminal donut and the secret window.
     chunkSizeWarningLimit: 700,
   },
 })

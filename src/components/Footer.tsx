@@ -1,6 +1,5 @@
 import { LINKS } from '../content';
 import { useLang } from '../i18n/useLang';
-import { GitHubIcon, LinkedInIcon } from './Icons';
 
 export function Footer() {
   const { t } = useLang();
@@ -8,21 +7,21 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap">
-        <div className="foot-main">
-          <span className="sign">{f.sign}</span>
-          <p>{f.text}</p>
+        <div>
+          <p className="sign-off">{f.sign}</p>
+          <p>
+            {f.text}{' '}
+            <a href={LINKS.github} rel="me noopener" target="_blank">
+              GitHub
+            </a>{' '}
+            {f.or}{' '}
+            <a href={LINKS.linkedin} rel="me noopener" target="_blank">
+              LinkedIn
+            </a>
+            .
+          </p>
+          <small>{f.fine}</small>
         </div>
-        <div className="links">
-          <a href={LINKS.github} rel="me noopener" target="_blank">
-            <GitHubIcon />
-            GitHub
-          </a>
-          <a href={LINKS.linkedin} rel="me noopener" target="_blank">
-            <LinkedInIcon />
-            LinkedIn
-          </a>
-        </div>
-        <span className="fine">{f.fine}</span>
       </div>
     </footer>
   );

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useLang } from '../i18n/useLang';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { ErrorBoundary } from './ErrorBoundary';
 import { BOOT, CHIPS, COMPLETIONS, SUGGEST, isLang, openSecret, parse, run, secretKind } from '../terminal/commands';
 
 interface Entry {
@@ -14,6 +15,8 @@ const Donut = lazy(() => import('./secret/Donut'));
 const AUTO_CMD = 'neofetch';
 const donutSize = () => (window.matchMedia('(max-width: 640px)').matches ? 96 : 220);
 const PROMPT = '~ $';
+/** Shown in place of the 3D donut when the browser has no WebGL. */
+const STILL_DONUT = ['   .:-==-:.', ' .-+*%%*+-.', ':=*%#  #%*=:', ':=*%#  #%*=:', ' .-+*%%*+-.', '   .:-==-:.'].join('\n');
 
 /** The site's single terminal: a warm app window that types its own first command. */
 export function Terminal() {
@@ -123,14 +126,17 @@ export function Terminal() {
       }
     } else if (e.key === 'Tab') {
       const v = value.trim().toLowerCase();
-      if (!v || v.includes(' ')) return;
+      // Never hold the focus: a finished command or Shift+Tab moves on as usual.
+      if (e.shiftKey || !v || v.includes(' ') || COMPLETIONS.includes(v)) return;
       const matches = COMPLETIONS.filter((c) => c.startsWith(v));
       if (matches.length === 1) {
         e.preventDefault();
         setValue(matches[0] + (matches[0] === 'lang' ? ' ' : ''));
       } else if (matches.length > 1) {
+        const suggestion = SUGGEST + matches.join('   ');
+        if (entries[entries.length - 1]?.raw === suggestion) return;
         e.preventDefault();
-        push(SUGGEST + matches.join('   '));
+        push(suggestion);
       }
     } else if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
       e.preventDefault();
@@ -185,9 +191,11 @@ export function Terminal() {
                 {entry.id === liveNeo ? (
                   <div className="neo">
                     <div className="neo-art" aria-hidden="true">
-                      <Suspense fallback={null}>
-                        <Donut size={donutSize()} className="neo-donut" />
-                      </Suspense>
+                      <ErrorBoundary fallback={<pre className="neo-still">{STILL_DONUT}</pre>}>
+                        <Suspense fallback={null}>
+                          <Donut size={donutSize()} className="neo-donut" inline />
+                        </Suspense>
+                      </ErrorBoundary>
                     </div>
                     <div className="neo-info">{renderLines(entry.raw)}</div>
                   </div>
@@ -242,7 +250,7 @@ export function Terminal() {
           </button>
         ))}
       </div>
-      <p id="term-hint" className="term-hint">
+      <p id="term-hint" className="sr-only">
         {tm.hint}
       </p>
     </div>

@@ -2,21 +2,24 @@
 
 Sitio personal de Luis: una sola página (ES/EN) con estética de escritorio
 cálido. Un "Hola, soy Luis." con una terminal que se escribe sola, una nota
-adhesiva con lo que hago estos días, fichas con cosas que he hecho, una repisa
-con lo de fuera de horario (incluido un casete que suena de verdad) y la
-trayectoria con un CV imprimible.
+adhesiva con lo que hago estos días, cosas que he hecho, una habitación ilustrada
+con lo de fuera de horario (los objetos se tocan y el casete suena de verdad) y
+la trayectoria con un CV imprimible.
 
 ## Stack
 
-React 18 + TypeScript + Vite. CSS plano (`src/styles/styles.css`), sin librerías
-de rutas ni de i18n. Tipografías: Young Serif y Spline Sans Mono. Se publica
+React 19 + TypeScript + Vite 8. three.js va en un chunk aparte, para la dona de
+la terminal y los modelos de `public/assets`. CSS plano (`src/styles/styles.css`), sin librerías
+de rutas ni de i18n. Tipografías: Young Serif, Spline Sans y Spline Sans Mono. Se publica
 en GitHub Pages con dominio propio.
 
 ## Editar contenido
 
 Todo el texto, el CV y la salida de la terminal viven en **`src/content.ts`**
 (un bloque `es` y uno `en`). Los comandos de la terminal están en
-`src/terminal/commands.ts`. Las pistas del casete están en `src/data/music.ts`
+`src/terminal/commands.ts`. Los dibujos de la
+habitación están en `src/components/scene/Art.tsx` y su posición en
+`src/components/OffHours.tsx`. Las pistas del casete están en `src/data/music.ts`
 y los mp3 en `public/sounds/matrix/`.
 
 ## Comandos
@@ -29,7 +32,10 @@ pnpm run lint
 pnpm run deploy   # build + gh-pages (dist, con dotfiles)
 ```
 
-Usar pnpm (npm rompe los binarios nativos de rollup en Windows).
+Usar pnpm: el lockfile del repo es `pnpm-lock.yaml`.
+
+El idioma sale de `?lang=es|en`, luego de la última elección guardada y luego del
+navegador.
 
 `public/404.html` redirige las rutas del sitio anterior (`/cv`, `/terminal`)
 a sus secciones (`#trayectoria`, `#terminal`). `public/app-ads.txt` y

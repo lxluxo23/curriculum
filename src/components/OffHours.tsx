@@ -1,82 +1,244 @@
-import type { OffItem } from '../content';
+import { useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
+import type { OffKey } from '../content';
+import { TRACKS } from '../data/music';
+import { useDeck } from '../hooks/useDeck';
 import { useLang } from '../i18n/useLang';
-import { Cassette } from './Cassette';
-import { OffHoursIcon } from './Icons';
+import { Games, Keyboard, Lamp, Manosa, Monitor, Popy, Tape, WindowWithMoto } from './scene/Art';
 
 /** Can photos (from the Monster Counter app) lined up on the shelf. */
 const CANS = ['original-green', 'ultra-zero-white', 'ultra-blue', 'ultra-violet', 'ultra-red', 'ultra-fiesta-mango'];
 
+/** Order of the "Siguiente" tour. */
+const ORDER: OffKey[] = ['cats', 'moto', 'monster', 'tape', 'linux', 'games'];
+
+/**
+ * Where each object stands, in scene pixels: x, bottom and width on the
+ * 1240 px wide room, then the same three (m-) on the 390 px phone version.
+ */
+const PLACES = {
+  win: { '--x': 786, '--b': 412, '--w': 404, '--mx': 74, '--mb': 372, '--mw': 292, '--z': 1 },
+  manosa: { '--x': 1094, '--b': 397, '--w': 104, '--mx': 296, '--mb': 361, '--mw': 74, '--z': 3 },
+  cans: { '--x': 66, '--b': 301, '--w': 322, '--mx': 22, '--mb': 508, '--mw': 216 },
+  tape: { '--x': 66, '--b': 646, '--w': 232, '--mx': 14, '--mb': 850, '--mw': 172, '--z': 3 },
+  lamp: { '--x': 292, '--b': 616, '--w': 150, '--mx': 8, '--mb': 732, '--mw': 104 },
+  pc: { '--x': 446, '--b': 612, '--w': 314, '--mx': 120, '--mb': 730, '--mw': 200 },
+  keyboard: { '--x': 478, '--b': 652, '--w': 250, '--mx': 200, '--mb': 726, '--mw': 0 },
+  popy: { '--x': 806, '--b': 650, '--w': 246, '--mx': 198, '--mb': 790, '--mw': 180, '--z': 3 },
+  game: { '--x': 1064, '--b': 640, '--w': 150, '--mx': 266, '--mb': 508, '--mw': 94 },
+  plank: { '--x': 52, '--y': 300, '--w': 350 },
+} satisfies Record<string, Record<string, number>>;
+
+const place = (name: keyof typeof PLACES) => PLACES[name] as CSSProperties;
+
+const timers = new WeakMap<HTMLElement, number[]>();
+
+/** Restart an object's little animation. Data attributes stay out of React's way. */
+function nudge(el: HTMLElement) {
+  timers.get(el)?.forEach((id) => window.clearTimeout(id));
+  delete el.dataset.act;
+  void el.offsetWidth;
+  el.dataset.act = '';
+  const ids = [window.setTimeout(() => delete el.dataset.act, 1600)];
+  if (el.classList.contains('o-popy')) {
+    el.dataset.peek = '';
+    ids.push(window.setTimeout(() => delete el.dataset.peek, 2200));
+  }
+  timers.set(el, ids);
+}
+
 function Tally({ label }: { label: string }) {
   return (
-    <span className="tally">
-      <svg viewBox="0 0 150 34" aria-hidden="true" focusable="false">
-        <path d="M6 4 v26 M14 3 v27 M22 5 v25 M30 4 v26 M2 24 L36 8" />
-        <path d="M50 4 v26 M58 3 v27 M66 5 v25 M74 4 v26 M46 25 L80 9" />
-        <path d="M94 4 v26 M102 3 v27 M110 5 v25 M118 4 v26 M90 24 L124 8" />
-        <path d="M138 4 v26 M146 3 v27" />
+    <>
+      <svg width="190" height="34" viewBox="0 0 190 34" aria-hidden="true">
+        <g stroke="#2b47c6" strokeWidth="2.6" strokeLinecap="round" fill="none">
+          {[0, 46, 92, 138].map((x) => (
+            <path
+              key={x}
+              d={`M${6 + x} 5l-1 24M${14 + x} 4l1 25M${22 + x} 6l-1 23M${30 + x} 4l0 25M${1 + x} 24L${36 + x} 9`}
+            />
+          ))}
+        </g>
       </svg>
-      <span>{label}</span>
-    </span>
+      <div>
+        <em>{label}</em>
+      </div>
+    </>
   );
 }
 
-function Obj({ item, tally }: { item: OffItem; tally: string }) {
-  return (
-    <div className={`obj obj-${item.id}`}>
-      {item.icon && <OffHoursIcon icon={item.icon} />}
-      <h3>{item.title}</h3>
-      {item.id === 'monster' && (
-        <div className="cans-row" aria-hidden="true">
-          {CANS.map((c) => (
-            <img key={c} src={`/img/latas/${c}.webp`} alt="" loading="lazy" decoding="async" width="250" height="625" />
-          ))}
-        </div>
-      )}
-      <p>{item.text}</p>
-      {item.games && (
-        <ul className="games">
-          {item.games.map((g) => (
-            <li key={g.name} className={g.fav ? 'fav' : undefined}>
-              <span className="gmark" aria-hidden="true">
-                {g.fav ? 'λ' : '·'}
-              </span>
-              {g.name}
-              {g.note && <span className="gnote"> — {g.note}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {item.id === 'monster' && <Tally label={tally} />}
-      {item.note && <div className="note">{item.note}</div>}
-    </div>
-  );
-}
-
-/** "Fuera de horario": two wooden shelves with off-hours objects. */
+/** "Fuera de horario": a room whose objects tell their story on a sheet of paper. */
 export function OffHours() {
   const { t } = useLang();
   const o = t.off;
-  const [first, ...rest] = o.items;
-  const shelfA = [first, rest[0]];
-  const shelfB = rest.slice(1);
+  const deck = useDeck();
+  const [selected, setSelected] = useState<OffKey>('cats');
+  const [touched, setTouched] = useState(false);
+  const [lightOn, setLightOn] = useState(true);
+  const roomRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  /** Scroll just enough to keep an object clear of the sheet. */
+  const keepClear = (el: HTMLElement) => {
+    requestAnimationFrame(() => {
+      if (!sheetRef.current) return;
+      const obj = el.getBoundingClientRect();
+      const sheet = sheetRef.current.getBoundingClientRect();
+      // Where the sheet ends up once it sticks to the bottom of the screen.
+      const sheetTop = Math.min(sheet.top, window.innerHeight - sheet.height - 14);
+      let top = 0;
+      if (obj.top < 8) top = obj.top - 24;
+      else if (obj.bottom > sheetTop - 6) top = Math.min(obj.bottom - sheetTop + 16, obj.top - 8);
+      if (Math.abs(top) > 4) window.scrollBy({ top });
+    });
+  };
+
+  /** From the first touch the sheet follows the scene. */
+  const reveal = (el: HTMLElement) => {
+    setTouched(true);
+    keepClear(el);
+  };
+
+  const onFocus = (e: FocusEvent<HTMLElement>) => {
+    if (touched && e.currentTarget.matches(':focus-visible')) keepClear(e.currentTarget);
+  };
+
+  const next = ORDER[(ORDER.indexOf(selected) + 1) % ORDER.length];
+  const goNext = () => {
+    setSelected(next);
+    const objects = roomRef.current?.querySelectorAll<HTMLElement>(`[data-k="${next}"]`);
+    if (!objects?.length) return;
+    objects.forEach(nudge);
+    reveal(objects[0]);
+  };
+
+  const object = (k: OffKey, name: string, spot: keyof typeof PLACES, label: string, art: ReactNode) => (
+    <button
+      type="button"
+      className={`o o-${name}${selected === k ? ' on' : ''}${name === 'tape' && deck.playing ? ' playing' : ''}`}
+      data-k={k}
+      aria-label={label}
+      aria-pressed={selected === k}
+      style={place(spot)}
+      onFocus={onFocus}
+      onClick={(e) => {
+        setSelected(k);
+        nudge(e.currentTarget);
+        reveal(e.currentTarget);
+      }}
+    >
+      {art}
+    </button>
+  );
+  const lift = (art: ReactNode) => <span className="lift">{art}</span>;
+
+  const extras: Partial<Record<OffKey, ReactNode>> = {
+    monster: <Tally label={o.tally} />,
+    tape: (
+      <ol className="tr" aria-label={o.cassette.tracklist}>
+        {TRACKS.map((track, i) => (
+          <li key={track.src}>
+            <button type="button" aria-current={i === deck.index ? 'true' : undefined} onClick={() => deck.choose(i)}>
+              {track.title} <em>{track.artist}</em>
+            </button>
+          </li>
+        ))}
+      </ol>
+    ),
+    games: (
+      <ul>
+        {o.games.map((g) => (
+          <li key={g.name} className={g.fav ? 'f' : undefined}>
+            {g.fav && <span aria-hidden="true">λ </span>}
+            {g.name} {g.note && <em>{g.note}</em>}
+          </li>
+        ))}
+      </ul>
+    ),
+  };
+  const extra = extras[selected];
+  const item = o.items[selected];
+
   return (
-    <section className="block" id="fuera" aria-labelledby="off-h">
-      <div className="wrap">
-        <div className="head">
+    <section className={lightOn ? 'off' : 'off lights-off'} id="fuera" aria-labelledby="off-h">
+      <div className={touched ? 'room touched' : 'room'} ref={roomRef}>
+        <div className="grain" />
+        <div className="glow" />
+        <div className="sign">
           <h2 id="off-h">{o.title}</h2>
           <p>{o.lede}</p>
         </div>
-        <div className="shelf shelf-a">
-          <Cassette />
-          {shelfA.map((item) => (
-            <Obj key={item.id} item={item} tally={o.tally} />
-          ))}
+        <div className="plank" style={place('plank')} />
+
+        {object('moto', 'win', 'win', o.objects.moto, lift(<WindowWithMoto />))}
+        {object('cats', 'manosa', 'manosa', o.objects.manosa, lift(<Manosa />))}
+        {object(
+          'monster',
+          'cans',
+          'cans',
+          o.objects.monster,
+          <span className="lift cans">
+            {CANS.map((c, i) => (
+              <img
+                key={c}
+                style={{ '--i': i } as CSSProperties}
+                src={`/img/latas/${c}.webp`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                width="250"
+                height="625"
+              />
+            ))}
+          </span>,
+        )}
+        {object('tape', 'tape', 'tape', o.objects.tape, lift(<Tape title={o.items.tape.title} side={o.cassette.side} />))}
+        <button
+          type="button"
+          className="o o-lamp"
+          aria-label={o.objects.lamp}
+          aria-pressed={lightOn}
+          style={place('lamp')}
+          onFocus={onFocus}
+          onClick={() => setLightOn((on) => !on)}
+        >
+          {lift(<Lamp />)}
+        </button>
+        {object('linux', 'pc', 'pc', o.objects.linux, lift(<Monitor caption={o.monitor} />))}
+        <div className="deco" style={place('keyboard')}>
+          <Keyboard />
         </div>
-        <div className="shelf shelf-b">
-          {shelfB.map((item) => (
-            <Obj key={item.id} item={item} tally={o.tally} />
-          ))}
+        {object('cats', 'popy', 'popy', o.objects.popy, lift(<Popy />))}
+        {object('games', 'game', 'game', o.objects.games, lift(<Games />))}
+
+        <div className="air" />
+        <div className="dock">
+          <div className="air" />
+          <div className="top-desk">
+            <div className={extra ? 'sheet' : 'sheet solo'} ref={sheetRef}>
+              <div aria-live="polite">
+                <h3>{item.title}</h3>
+                <p className="bd">{item.text}</p>
+              </div>
+              {extra && <div className="ex">{extra}</div>}
+              <div className="ft">
+                {selected === 'tape' && (
+                  <>
+                    <button type="button" className="play" onClick={deck.toggle}>
+                      {deck.playing ? o.cassette.pause : o.cassette.play}
+                    </button>
+                    <span className="st">
+                      {deck.playing ? o.cassette.playing : o.cassette.paused}: {TRACKS[deck.index].title}
+                    </span>
+                  </>
+                )}
+                <button key="next" type="button" className="nx" onClick={goNext}>
+                  {o.next}: {o.items[next].title}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
+        <audio {...deck.audioProps} />
       </div>
     </section>
   );

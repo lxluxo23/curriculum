@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { useLang } from '../../i18n/useLang';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 const SIZE = 320;
 const CAT_FBX = '/assets/uiacat/source/OiiaioooooiaiFin.fbx';
-const CAT_TEX = '/assets/uiacat/textures/Muchkin2_BaseColor.png';
+const CAT_TEX = '/assets/uiacat/textures/Muchkin2_BaseColor.webp';
 const ROACH_STL = '/assets/cockroach.stl';
 
 /** Fit an object to ~70 units and sit it on the floor's centre. */
@@ -22,6 +24,9 @@ function fit(obj: THREE.Object3D) {
 /** The spinning OIIA cat or the dancing cockroach, on a small lit floor. */
 export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { t } = useLang();
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
     const host = ref.current;
@@ -45,9 +50,9 @@ export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
     host.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    controls.enableDamping = !reduced;
     controls.target.set(0, 20, 0);
-    controls.autoRotate = true;
+    controls.autoRotate = !reduced;
     controls.autoRotateSpeed = 1.3;
 
     const spot = new THREE.SpotLight(0xffffff, 3, 250, 0.6, 0.5, 1);
@@ -66,6 +71,13 @@ export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
     floor.receiveShadow = true;
     scene.add(floor);
 
+    const draw = () => {
+      if (!disposed) renderer.render(scene, camera);
+    };
+    const fail = () => {
+      if (!disposed) setStatus('error');
+    };
+
     let model: THREE.Object3D | null = null;
     let baseY = 0;
     const toDispose: { dispose: () => void }[] = [floorGeo, floorMat];
@@ -78,12 +90,17 @@ export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
       model = obj;
       spot.target = obj;
       scene.add(obj);
+      setStatus('ready');
+      draw();
     };
 
     if (kind === 'cat') {
-      const tex = new THREE.TextureLoader().load(CAT_TEX);
+      const tex = new THREE.TextureLoader().load(CAT_TEX, draw);
       toDispose.push(tex);
-      new FBXLoader().load(CAT_FBX, (obj) => {
+      // The FBX asks for its original .png; serve it the .webp instead.
+      const manager = new THREE.LoadingManager();
+      manager.setURLModifier((url) => (url.endsWith('.png') ? CAT_TEX : url));
+      new FBXLoader(manager).load(CAT_FBX, (obj) => {
         obj.traverse((child) => {
           if (!(child instanceof THREE.Mesh)) return;
           const mats = Array.isArray(child.material) ? child.material : [child.material];
@@ -97,7 +114,7 @@ export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
           child.receiveShadow = true;
         });
         place(obj, 10);
-      });
+      }, undefined, fail);
     } else {
       new STLLoader().load(ROACH_STL, (geo) => {
         geo.center();
@@ -113,7 +130,7 @@ export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
         const mesh = new THREE.Mesh(geo, mat);
         mesh.castShadow = true;
         place(mesh, 20);
-      });
+      }, undefined, fail);
     }
 
     let frame = 0;
@@ -136,7 +153,14 @@ export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
       controls.update();
       renderer.render(scene, camera);
     };
-    animate();
+    if (reduced) {
+      // Still scene; it only redraws when someone drags it.
+      controls.addEventListener('change', draw);
+      controls.update();
+      draw();
+    } else {
+      animate();
+    }
 
     return () => {
       disposed = true;
@@ -144,9 +168,19 @@ export default function Model({ kind }: { kind: 'cat' | 'roach' }) {
       controls.dispose();
       toDispose.forEach((d) => d.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
       host.replaceChildren();
     };
-  }, [kind]);
+  }, [kind, reduced]);
 
-  return <div ref={ref} className="secret-canvas" />;
+  return (
+    <div className="secret-model">
+      <div ref={ref} className="secret-canvas" />
+      {status !== 'ready' && (
+        <p className="secret-loading" role="status">
+          {status === 'error' ? t.secret.error : t.secret.loading}
+        </p>
+      )}
+    </div>
+  );
 }

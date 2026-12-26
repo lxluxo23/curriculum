@@ -7,13 +7,18 @@ export function Hero() {
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-h">
       <div className="wrap">
-        <div className="intro">
+        <div>
           <h1 id="hero-h">
-            {h.hi}
-            <span className="hand">{h.sub}</span>
+            {h.hi[0]}
+            <br /> {h.hi[1]}
           </h1>
+          <p className="sub">
+            {h.sub.map((line) => (
+              <span key={line}>{line} </span>
+            ))}
+          </p>
           <p className="lede">{h.lede}</p>
-          <span className="tag">{h.tag}</span>
+          <p className="tag">{h.tag}</p>
         </div>
         <Terminal />
       </div>

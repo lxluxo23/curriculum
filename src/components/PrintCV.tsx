@@ -1,17 +1,20 @@
-import { LINKS, plain } from '../content';
+import { LINKS } from '../content';
 import { useLang } from '../i18n/useLang';
 
 /** Clean CV that only exists on paper (see @media print in styles.css). */
 export function PrintCV() {
   const { t } = useLang();
   const c = t.cv;
+  // The airline agents are already told under the current job.
+  const projects = t.made.projects.filter((p) => p.id !== 'agentes');
   return (
     <div className="print-cv">
       <header>
         <h1>Luis</h1>
-        <p className="p-sub">{t.hero.sub}</p>
+        <p className="p-sub">{c.jobs[0].role}</p>
         <p className="p-contact">
-          {LINKS.site} · {LINKS.githubLabel} · {LINKS.linkedinLabel}
+          <a href={`https://${LINKS.site}`}>{LINKS.site}</a> · <a href={LINKS.github}>{LINKS.githubLabel}</a> ·{' '}
+          <a href={LINKS.linkedin}>{LINKS.linkedinLabel}</a>
         </p>
       </header>
 
@@ -34,8 +37,8 @@ export function PrintCV() {
             <div className="p-role">{j.role}</div>
             {j.current ? (
               <ul>
-                {t.now.items.map((s, i) => (
-                  <li key={i}>{plain(s)}</li>
+                {t.print.currentJob.map((s, i) => (
+                  <li key={i}>{s}</li>
                 ))}
               </ul>
             ) : (
@@ -48,9 +51,9 @@ export function PrintCV() {
       <section>
         <h2>{t.print.projectsTitle}</h2>
         <ul>
-          {t.made.projects.map((p) => (
+          {projects.map((p) => (
             <li key={p.id}>
-              <strong>{p.title}</strong> ({p.where}). {p.text} <em>{p.tech}</em>
+              <strong>{p.title}</strong> ({p.where}). {p.printText ?? p.text} <em>{p.tech}</em>
             </li>
           ))}
         </ul>
