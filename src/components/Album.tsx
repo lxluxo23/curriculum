@@ -117,10 +117,7 @@ export function Album({
           />
           <figcaption>
             <p aria-live="polite">
-              {t.off.captions[id]}{' '}
-              <span>
-                {at + 1} {a.of} {photos.length}
-              </span>
+              {at + 1} {a.of} {photos.length}
             </p>
             <div className="turn">
               <button type="button" aria-label={a.prev} onClick={() => turn(-1)}>

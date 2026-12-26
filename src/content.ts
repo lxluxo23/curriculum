@@ -118,7 +118,7 @@ export interface Content {
     monitor: string;
     cassette: { side: string; play: string; pause: string; playing: string; paused: string; tracklist: string };
     album: { photos: string; of: string; prev: string; next: string; close: string };
-    /** pie de cada foto; también es su texto alternativo */
+    /** texto alternativo de cada foto, para lectores de pantalla; no se ve en la página */
     captions: Record<PhotoId, string>;
   };
   cv: {

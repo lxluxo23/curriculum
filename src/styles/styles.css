@@ -1051,9 +1051,6 @@ html:has(.album[open]) {
 .big p {
   flex: 1;
   line-height: 1.35;
-}
-.big p span {
-  margin-left: 0.35em;
   color: var(--ink-soft);
   white-space: nowrap;
 }
@@ -1083,22 +1080,7 @@ html:has(.album[open]) {
 .album :focus-visible {
   outline-color: var(--cobalt);
 }
-@media (max-width: 520px) {
-  .big {
-    --cap: 112px;
-  }
-  .big figcaption {
-    flex-wrap: wrap;
-  }
-  .big p,
-  .turn {
-    flex: 1 0 100%;
-  }
-  .turn .shut {
-    margin-left: auto;
-  }
-}
-/* a phone lying on its side: caption beside the photo */
+/* a phone lying on its side: buttons beside the photo */
 @media (max-height: 500px) and (min-aspect-ratio: 4/3) {
   .big {
     display: grid;
