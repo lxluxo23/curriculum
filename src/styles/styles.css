@@ -652,6 +652,32 @@ h2 {
 .o-win.on .ray {
   opacity: 1;
 }
+/* the bike in 3D, standing on the drawn street, below the window's crossbar */
+.win-moto {
+  display: block;
+  position: relative;
+}
+.win-moto canvas {
+  position: absolute;
+  left: calc(100% * 14 / 404);
+  top: calc(100% * 88 / 352);
+  width: calc(100% * 376 / 404);
+  height: calc(100% * 238 / 352);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.win-moto .bike,
+.win-moto .bike-shade {
+  transition: opacity 0.4s;
+}
+.win-moto.ready canvas {
+  opacity: 1;
+}
+.win-moto.ready .bike,
+.win-moto.ready .bike-shade {
+  opacity: 0;
+}
 .eye-open {
   opacity: 0;
 }

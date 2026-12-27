@@ -6,7 +6,8 @@ import { useDeck } from '../hooks/useDeck';
 import { useLang } from '../i18n/useLang';
 import { Album, Pile } from './Album';
 import { Moto3D } from './moto/Moto3D';
-import { Games, Keyboard, Lamp, Manosa, Monitor, Popy, Tape, WindowWithMoto } from './scene/Art';
+import { WindowMoto } from './moto/WindowMoto';
+import { Games, Keyboard, Lamp, Manosa, Monitor, Popy, Tape } from './scene/Art';
 
 /** Can photos (from the Monster Counter app) lined up on the shelf. */
 const CANS = ['original-green', 'ultra-zero-white', 'ultra-blue', 'ultra-violet', 'ultra-red', 'ultra-fiesta-mango'];
@@ -79,6 +80,8 @@ export function OffHours() {
   const [album, setAlbum] = useState({ key: 'cats', at: 0 });
   const [albumOpen, setAlbumOpen] = useState(false);
   const [motoOpen, setMotoOpen] = useState(false);
+  // Each time the bike is picked it turns once in its window.
+  const [motoTurns, setMotoTurns] = useState(0);
   const [touched, setTouched] = useState(false);
   const [lightOn, setLightOn] = useState(true);
   const roomRef = useRef<HTMLDivElement>(null);
@@ -116,6 +119,7 @@ export function OffHours() {
   const pick = (k: OffKey, spot: string = k) => {
     const key = ALBUMS[spot] ? spot : k;
     setSelected(k);
+    if (k === 'moto') setMotoTurns((n) => n + 1);
     if (key !== album.key) setAlbum({ key, at: 0 });
   };
 
@@ -187,7 +191,7 @@ export function OffHours() {
         </div>
         <div className="plank" style={place('plank')} />
 
-        {object('moto', 'win', 'win', o.objects.moto, lift(<WindowWithMoto />))}
+        {object('moto', 'win', 'win', o.objects.moto, lift(<WindowMoto lit={selected === 'moto'} turns={motoTurns} />))}
         {object('cats', 'manosa', 'manosa', o.objects.manosa, lift(<Manosa />))}
         {object(
           'monster',

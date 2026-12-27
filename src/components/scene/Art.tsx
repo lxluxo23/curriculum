@@ -53,7 +53,7 @@ export function WindowWithMoto() {
         <path d="M308 78H332L328 88H312Z" fill="#26263f" />
         <ellipse cx="320" cy="90" rx="9" ry="4" fill="#ffe7a3" />
         <path d="M311 92H329L372 318H262Z" fill="#ffe7a3" opacity=".16" />
-        <ellipse cx="170" cy="312" rx="142" ry="8" fill="#25243c" opacity=".55" />
+        <ellipse className="bike-shade" cx="170" cy="312" rx="142" ry="8" fill="#25243c" opacity=".55" />
         <g className="bike">
           <path className="ray" d="M239 167 440 140V264L243 186.5Z" fill="url(#scene-ray)" />
           <defs>

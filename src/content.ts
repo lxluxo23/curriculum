@@ -325,7 +325,7 @@ const es: Content = {
     },
     album: { photos: 'fotos', of: 'de', prev: 'Foto anterior', next: 'Foto siguiente', close: 'Cerrar' },
     moto3d: {
-      open: 'Verla en 3D',
+      open: 'Ver en detalle',
       title: 'La MRC 300 en 3D',
       hint: 'Arrastra para girarla',
       ride: 'Andar',
@@ -655,7 +655,7 @@ const en: Content = {
     },
     album: { photos: 'photos', of: 'of', prev: 'Previous photo', next: 'Next photo', close: 'Close' },
     moto3d: {
-      open: 'See it in 3D',
+      open: 'See it up close',
       title: 'The MRC 300 in 3D',
       hint: 'Drag to turn it',
       ride: 'Ride',

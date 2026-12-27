@@ -11,7 +11,7 @@ const CAMERA = new THREE.Vector3(3.98, 1, -1.35);
 /** Cruising speed, in metres per second. */
 const CRUISE = 8;
 /** The bars rest turned to the left on the side stand. */
-const PARKED_STEER = 0.24;
+export const PARKED_STEER = 0.24;
 
 /** Where each part goes when the bike comes apart, in metres from its place. */
 const APART: Record<string, [number, number, number]> = {
@@ -40,7 +40,7 @@ export interface Ride {
 }
 
 /** What the paint and the chrome reflect: long soft lamps, warm on the side of the sunset. */
-function createReflections(renderer: THREE.WebGLRenderer) {
+export function createReflections(renderer: THREE.WebGLRenderer) {
   const room = new THREE.Scene();
   const geo = new THREE.BoxGeometry(1, 1, 1);
   const mats: THREE.Material[] = [];
@@ -122,6 +122,34 @@ function createBeam() {
   };
 }
 
+/** The headlight: its bulb, what it lights up inside and the beam. */
+export function createHeadlight(moto: Moto) {
+  const find = (name: string) => moto.grupo.getObjectByName(name);
+  const lamps = createBeam();
+  const bulb = find('ampolleta');
+  if (bulb?.parent) {
+    bulb.parent.add(lamps.lamp);
+    lamps.lamp.position.copy(bulb.position).x += 0.05;
+  }
+  const lit = Object.entries({ ampolleta: 9, foco_parabola: 2.6, foco_facetas: 1.7 }).flatMap(([name, power]) => {
+    const mesh = find(name);
+    if (!(mesh instanceof THREE.Mesh)) return [];
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    return [{ mat, power, off: mat.emissive.clone(), on: new THREE.Color(0xffe2a0) }];
+  });
+  return {
+    /** `power` goes from 0 to 1. Needs the scene's matrices up to date. */
+    set(power: number, camera: THREE.Vector3) {
+      lit.forEach(({ mat, power: full, off, on }) => {
+        mat.emissive.copy(off).lerp(on, power);
+        mat.emissiveIntensity = 1 + (full - 1) * power;
+      });
+      lamps.light(power, camera);
+    },
+    dispose: lamps.dispose,
+  };
+}
+
 /** Gather loose pieces under a pivot, leaving them where they are. */
 function hinge(moto: Moto, at: THREE.Vector3, names: string[]) {
   const pivot = new THREE.Group();
@@ -146,7 +174,7 @@ function createSpin(radius: number) {
 const pause = () => new Promise((resolve) => setTimeout(resolve));
 
 /** Build the bike bit by bit, letting the page breathe in between. */
-async function build(cancelled: () => boolean): Promise<Moto | null> {
+export async function build(cancelled: () => boolean): Promise<Moto | null> {
   const steps = pasosMoto();
   for (;;) {
     await pause();
@@ -220,27 +248,12 @@ export async function createRide(canvas: HTMLCanvasElement, still: boolean, canc
   const leg = standFoot.clone().sub(standTop).normalize();
   const standAxis = leg.clone().cross(new THREE.Vector3(1, 0, 0)).normalize();
 
-  const lamps = createBeam();
-  const bulb = find('ampolleta');
-  if (bulb?.parent) {
-    bulb.parent.add(lamps.lamp);
-    lamps.lamp.position.copy(bulb.position).x += 0.05;
-  }
+  const headlight = createHeadlight(moto);
   const spins = [
     { wheel: ruedaDelantera, radius: 0.325, blur: createSpin(0.236) },
     { wheel: ruedaTrasera, radius: 0.315, blur: createSpin(0.224) },
   ];
   spins.forEach(({ wheel, blur }) => wheel.add(blur.disc));
-
-  const glowing = (name: string) => {
-    const mesh = find(name);
-    return mesh instanceof THREE.Mesh ? (mesh.material as THREE.MeshStandardMaterial) : undefined;
-  };
-  const lit = [
-    { mat: glowing('ampolleta'), power: 9 },
-    { mat: glowing('foco_parabola'), power: 2.6 },
-    { mat: glowing('foco_facetas'), power: 1.7 },
-  ].flatMap(({ mat, power }) => (mat ? [{ mat, power, off: mat.emissive.clone(), on: new THREE.Color(0xffe2a0) }] : []));
 
   const parts = Object.entries(APART).flatMap(([name, by]) => {
     const part = find(name);
@@ -298,12 +311,8 @@ export async function createRide(canvas: HTMLCanvasElement, still: boolean, canc
     controls.autoRotateSpeed = 0.55 + 7 * Math.exp(-clock / 1.3);
     if (!still) controls.update(dt);
     road.advance(v * dt, now.lamp, camera.position);
-    lit.forEach(({ mat, power, off, on }) => {
-      mat.emissive.copy(off).lerp(on, now.lamp);
-      mat.emissiveIntensity = 1 + (power - 1) * now.lamp;
-    });
     scene.updateMatrixWorld();
-    lamps.light(now.lamp, camera.position);
+    headlight.set(now.lamp, camera.position);
 
     // The shadow is baked on the bike, so carry it along when the bike rocks instead of redrawing it.
     if (shadowDirty) {
@@ -365,7 +374,7 @@ export async function createRide(canvas: HTMLCanvasElement, still: boolean, canc
     controls.removeEventListener('change', redraw);
     controls.dispose();
     spins.forEach(({ blur }) => blur.dispose());
-    lamps.dispose();
+    headlight.dispose();
     moto.liberar();
     road.dispose();
     key.dispose();
