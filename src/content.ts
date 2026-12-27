@@ -37,7 +37,7 @@ export interface Project {
   tech: string;
   /** lo más destacado, en renglones cortos */
   points?: string[];
-  /** versión para el CV impreso, donde no van los renglones de `points` */
+  /** versión más sobria para el CV impreso */
   printText?: string;
   link?: { href: string; label: string };
 }
@@ -285,7 +285,6 @@ const es: Content = {
         title: 'Gestión para un estudio contable',
         where: 'proyecto aparte',
         text: 'El sistema con el que se manejan clientes, cobros y documentos, con un asistente de Claude que ejecuta las acciones solo cuando alguien las confirma.',
-        printText: 'Clientes, cobros y documentos cifrados, con un asistente de Claude (48 herramientas) que actúa solo con confirmación. Más de 1.700 pruebas automáticas y migración desde dos sistemas antiguos.',
         points: [
           'El asistente tiene 48 herramientas propias, y cada una respeta los permisos de quien pregunta.',
           'Lee formularios tributarios en PDF y avisa si algo no calza.',
@@ -350,6 +349,7 @@ const es: Content = {
         title: 'Este sitio',
         where: 'propio',
         text: 'La terminal, la habitación y la moto en 3D, que se genera por código, sin archivo de modelo. Lo hice trabajando con Claude Code.',
+        printText: 'Sitio personal bilingüe, con una terminal interactiva y una moto en 3D generada por código. Hecho con Claude Code.',
         tech: 'React, TypeScript, three.js',
       },
       {
@@ -357,6 +357,7 @@ const es: Content = {
         title: 'Addons de World of Warcraft',
         where: 'hobby',
         text: 'Pequeñas mejoras a la interfaz del juego cuando algo me molesta.',
+        printText: 'Pequeñas mejoras a la interfaz del juego.',
         tech: 'Lua',
       },
     ],
@@ -453,14 +454,14 @@ const es: Content = {
       {
         period: '2022',
         company: 'Gas Maule',
-        role: 'Full Stack y móvil',
-        work: 'Laravel, Flutter y Android.',
+        role: 'Full Stack, móvil y cloud',
+        work: 'Me encargué de mantener su nube en Huawei Cloud, su CRM de ventas y su app móvil de pedidos. Laravel, Flutter y Android.',
       },
       {
         period: '2021 → 2022',
         company: 'Grupo Firma',
-        role: 'Full Stack',
-        work: 'Lideré un equipo de cuatro personas en un sistema de RR. HH. con Node y Angular. Hice los contratos y anexos en PDF y la carga automática de la UF y el dólar.',
+        role: 'Full Stack y líder de equipo',
+        work: 'Lideré un equipo de cuatro en un sistema de RR. HH., alternativa a Nubox: empleados, documentos, liquidaciones, finiquitos y equipamiento. Hice los contratos y anexos en PDF y la carga automática de la UF y el dólar. Node y Angular, con despliegue en una máquina virtual por SSH y PM2.',
       },
       {
         period: '2018 → 2021',
@@ -493,7 +494,7 @@ const es: Content = {
       },
       { name: 'Lenguajes', items: ['Java', 'TypeScript', 'Python', 'Rust', 'SQL', 'PHP'] },
       { name: 'Backend', items: ['Spring Boot', 'Node.js', 'NestJS', 'FastAPI', 'Flask', 'Laravel', 'REST/OpenAPI', 'SOAP'] },
-      { name: 'Frontend y apps', items: ['Vue 3', 'React', 'Angular', 'Ionic', 'Expo/React Native', 'Tauri', 'three.js'] },
+      { name: 'Frontend y apps', items: ['Vue 3', 'React', 'Angular', 'Ionic', 'Expo/React Native', 'Flutter', 'Tauri', 'three.js'] },
       {
         name: 'Cloud y datos',
         items: [
@@ -503,6 +504,7 @@ const es: Content = {
           'ECS Fargate',
           'CloudWatch',
           'GKE',
+          'Huawei Cloud',
           'BigQuery',
           'PostgreSQL',
           'MySQL',
@@ -512,7 +514,7 @@ const es: Content = {
           'Cloudflare R2',
         ],
       },
-      { name: 'Infra y pruebas', items: ['Docker', 'Kubernetes', 'GitHub Actions', 'Jenkins', 'Linux', 'Git', 'Pest', 'Maestro'] },
+      { name: 'Infra y pruebas', items: ['Docker', 'Kubernetes', 'GitHub Actions', 'Jenkins', 'Linux', 'PM2', 'Git', 'Pest', 'Maestro'] },
     ],
     cvButton: 'Imprimir o guardar en PDF',
     cvHint: 'Se abre el diálogo de impresión.',
@@ -688,7 +690,6 @@ const en: Content = {
         title: 'Back office for an accounting firm',
         where: 'side project',
         text: 'The system that handles clients, billing and documents, with a Claude assistant that only carries out actions once someone confirms them.',
-        printText: 'Clients, billing and encrypted documents, with a Claude assistant (48 tools) that only acts once confirmed. More than 1,700 automated tests, and a migration from two older systems.',
         points: [
           'The assistant has 48 tools of its own, and each one respects the permissions of whoever is asking.',
           "It reads tax forms in PDF and flags anything that doesn't match.",
@@ -753,6 +754,7 @@ const en: Content = {
         title: 'This site',
         where: 'my own',
         text: 'The terminal, the room and the 3D motorcycle, which is generated by code, with no model file. I made it working with Claude Code.',
+        printText: 'Bilingual personal site, with an interactive terminal and a 3D motorcycle generated by code. Made with Claude Code.',
         tech: 'React, TypeScript, three.js',
       },
       {
@@ -760,6 +762,7 @@ const en: Content = {
         title: 'World of Warcraft addons',
         where: 'hobby',
         text: 'Small improvements to the game UI whenever something bugs me.',
+        printText: 'Small improvements to the game UI.',
         tech: 'Lua',
       },
     ],
@@ -856,14 +859,14 @@ const en: Content = {
       {
         period: '2022',
         company: 'Gas Maule',
-        role: 'Full Stack and mobile',
-        work: 'Laravel, Flutter and Android.',
+        role: 'Full Stack, mobile and cloud',
+        work: 'I was in charge of maintaining their Huawei Cloud setup, their sales CRM and their mobile ordering app. Laravel, Flutter and Android.',
       },
       {
         period: '2021 → 2022',
         company: 'Grupo Firma',
-        role: 'Full Stack',
-        work: 'Led a team of four on an HR system built with Node and Angular. I built the PDF contracts and addenda, and the automatic loading of UF and dollar rates.',
+        role: 'Full Stack and team lead',
+        work: 'Led a team of four on an HR system, an alternative to Nubox (Chilean payroll software): staff, documents, payslips, severance and equipment. I built the PDF contracts and addenda and the automatic UF and dollar updates. Node and Angular, deployed to a virtual machine over SSH with PM2.',
       },
       {
         period: '2018 → 2021',
@@ -899,7 +902,7 @@ const en: Content = {
       },
       { name: 'Languages', items: ['Java', 'TypeScript', 'Python', 'Rust', 'SQL', 'PHP'] },
       { name: 'Backend', items: ['Spring Boot', 'Node.js', 'NestJS', 'FastAPI', 'Flask', 'Laravel', 'REST/OpenAPI', 'SOAP'] },
-      { name: 'Frontend and apps', items: ['Vue 3', 'React', 'Angular', 'Ionic', 'Expo/React Native', 'Tauri', 'three.js'] },
+      { name: 'Frontend and apps', items: ['Vue 3', 'React', 'Angular', 'Ionic', 'Expo/React Native', 'Flutter', 'Tauri', 'three.js'] },
       {
         name: 'Cloud and data',
         items: [
@@ -909,6 +912,7 @@ const en: Content = {
           'ECS Fargate',
           'CloudWatch',
           'GKE',
+          'Huawei Cloud',
           'BigQuery',
           'PostgreSQL',
           'MySQL',
@@ -918,7 +922,7 @@ const en: Content = {
           'Cloudflare R2',
         ],
       },
-      { name: 'Infra and testing', items: ['Docker', 'Kubernetes', 'GitHub Actions', 'Jenkins', 'Linux', 'Git', 'Pest', 'Maestro'] },
+      { name: 'Infra and testing', items: ['Docker', 'Kubernetes', 'GitHub Actions', 'Jenkins', 'Linux', 'PM2', 'Git', 'Pest', 'Maestro'] },
     ],
     cvButton: 'Print or save as PDF',
     cvHint: 'This opens the print dialog.',

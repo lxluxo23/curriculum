@@ -5,8 +5,8 @@ import { useLang } from '../i18n/useLang';
 export function PrintCV() {
   const { t } = useLang();
   const c = t.cv;
-  // Only the strongest ones, so it fits on one page. The airline agents are already told under the current job.
-  const projects = t.made.projects.filter((p) => ['observabilidad', 'crm', 'monster', 'mcp', 'mascotas'].includes(p.id));
+  // The airline agents are already told under the current job.
+  const projects = t.made.projects.filter((p) => p.id !== 'agentes');
   return (
     <div className="print-cv">
       <header>
@@ -28,13 +28,15 @@ export function PrintCV() {
         {c.jobs.map((j) => (
           <div key={j.company + j.period} className="p-job">
             <div className="p-row">
-              <strong>
-                {j.company}
-                {j.client ? ` (${j.client})` : ''}
-              </strong>
+              <div>
+                <strong>
+                  {j.company}
+                  {j.client ? ` (${j.client})` : ''}
+                </strong>
+                <em>, {j.role}</em>
+              </div>
               <span>{j.period}</span>
             </div>
-            <div className="p-role">{j.role}</div>
             {j.current ? (
               <ul>
                 {t.print.currentJob.map((s, i) => (
@@ -54,6 +56,13 @@ export function PrintCV() {
           {projects.map((p) => (
             <li key={p.id}>
               <strong>{p.title}</strong> ({p.where}). {p.printText ?? p.text} <em>{p.tech}</em>
+              {p.points && (
+                <ul>
+                  {p.points.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
