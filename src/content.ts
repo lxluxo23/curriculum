@@ -118,6 +118,8 @@ export interface Content {
     monitor: string;
     cassette: { side: string; play: string; pause: string; playing: string; paused: string; tracklist: string };
     album: { photos: string; of: string; prev: string; next: string; close: string };
+    /** la moto en 3D: botón de la ficha y controles de su ventana */
+    moto3d: { open: string; title: string; hint: string; ride: string; stop: string; apart: string; together: string; loading: string; ready: string; error: string };
     /** texto alternativo de cada foto, para lectores de pantalla; no se ve en la página */
     captions: Record<PhotoId, string>;
   };
@@ -322,6 +324,18 @@ const es: Content = {
       tracklist: 'Lista de pistas',
     },
     album: { photos: 'fotos', of: 'de', prev: 'Foto anterior', next: 'Foto siguiente', close: 'Cerrar' },
+    moto3d: {
+      open: 'Verla en 3D',
+      title: 'La MRC 300 en 3D',
+      hint: 'Arrastra para girarla',
+      ride: 'Andar',
+      stop: 'Parar',
+      apart: 'Desarmar',
+      together: 'Armar',
+      loading: 'Armando la moto…',
+      ready: 'Moto lista',
+      error: 'No se pudo cargar la moto en 3D.',
+    },
     captions: {
       'las-dos': 'Mañosa adelante, Popy atrás',
       'manosa-macetero': 'Mañosa en un macetero',
@@ -640,6 +654,18 @@ const en: Content = {
       tracklist: 'Track list',
     },
     album: { photos: 'photos', of: 'of', prev: 'Previous photo', next: 'Next photo', close: 'Close' },
+    moto3d: {
+      open: 'See it in 3D',
+      title: 'The MRC 300 in 3D',
+      hint: 'Drag to turn it',
+      ride: 'Ride',
+      stop: 'Stop',
+      apart: 'Take apart',
+      together: 'Put together',
+      loading: 'Putting the bike together…',
+      ready: 'Bike ready',
+      error: 'The 3D motorcycle could not be loaded.',
+    },
     captions: {
       'las-dos': 'Mañosa in front, Popy behind',
       'manosa-macetero': 'Mañosa in a flowerpot',

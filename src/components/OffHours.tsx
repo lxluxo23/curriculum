@@ -5,6 +5,7 @@ import { ALBUMS } from '../data/photos';
 import { useDeck } from '../hooks/useDeck';
 import { useLang } from '../i18n/useLang';
 import { Album, Pile } from './Album';
+import { Moto3D } from './moto/Moto3D';
 import { Games, Keyboard, Lamp, Manosa, Monitor, Popy, Tape, WindowWithMoto } from './scene/Art';
 
 /** Can photos (from the Monster Counter app) lined up on the shelf. */
@@ -77,6 +78,7 @@ export function OffHours() {
   // Which album is on the sheet and the photo on top of its pile.
   const [album, setAlbum] = useState({ key: 'cats', at: 0 });
   const [albumOpen, setAlbumOpen] = useState(false);
+  const [motoOpen, setMotoOpen] = useState(false);
   const [touched, setTouched] = useState(false);
   const [lightOn, setLightOn] = useState(true);
   const roomRef = useRef<HTMLDivElement>(null);
@@ -248,6 +250,11 @@ export function OffHours() {
                     </span>
                   </>
                 )}
+                {selected === 'moto' && (
+                  <button type="button" className="play" aria-haspopup="dialog" onClick={() => setMotoOpen(true)}>
+                    {o.moto3d.open}
+                  </button>
+                )}
                 <button key="next" type="button" className="nx" onClick={goNext}>
                   {o.next}: {o.items[next].title}
                 </button>
@@ -267,6 +274,7 @@ export function OffHours() {
           onClose={() => setAlbumOpen(false)}
         />
       )}
+      <Moto3D open={motoOpen} onClose={() => setMotoOpen(false)} />
     </section>
   );
 }

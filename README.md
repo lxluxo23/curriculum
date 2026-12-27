@@ -22,6 +22,10 @@ habitación están en `src/components/scene/Art.tsx` y su posición en
 `src/components/OffHours.tsx`. Las pistas del casete están en `src/data/music.ts`
 y los mp3 en `public/sounds/matrix/`.
 
+La moto en 3D (botón «Verla en 3D» de su ficha) no usa ningún archivo de modelo: `src/moto/`
+la genera por código, pieza por pieza, con las medidas en `base.ts`. La ventana, la ruta al
+atardecer y las animaciones están en `src/components/moto/`.
+
 Las fotos que salen al tocar un objeto se listan en `src/data/photos.ts` y su
 texto alternativo (no se ve en la página) va en `src/content.ts`. Cada una son dos archivos 4:5 en `public/img/fotos/`:
 `<id>.webp` (hasta 1200×1500) y `<id>-m.webp` (320×400). Antes de sumar una, quitarle

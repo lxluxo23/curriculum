@@ -1103,6 +1103,89 @@ html:has(.album[open]) {
   }
 }
 
+/* the motorcycle in 3D: a wide print in the same frame as the album */
+.big.ride {
+  width: min(100%, 1120px);
+}
+.stage {
+  position: relative;
+  height: min(calc(100dvh - 40px - var(--cap)), 640px);
+  overflow: hidden;
+  background: linear-gradient(#3d4a8c, #8b77a8 34%, #eaa27e 52%, #565585 53%, #4b4a68);
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+.stage.ready canvas {
+  opacity: 1;
+}
+.stage p {
+  position: absolute;
+  inset: 55% 0 0;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  text-align: center;
+  pointer-events: none;
+}
+/* still there for screen readers */
+.stage .done {
+  opacity: 0;
+}
+.ride .turn button {
+  padding: 0 14px;
+}
+.ride .turn button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .big.ride {
+    --cap: 104px;
+  }
+  .ride figcaption {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .ride figcaption p {
+    flex: none;
+  }
+  .ride .stage {
+    height: min(calc(100dvh - 40px - var(--cap)), 120vw);
+  }
+  .ride .turn button {
+    flex: auto;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+  .big.ride {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    width: 100%;
+  }
+  .ride .stage {
+    height: calc(100dvh - 48px);
+  }
+  .ride figcaption p {
+    white-space: normal;
+  }
+  .ride .turn {
+    flex-direction: column;
+    align-self: stretch;
+  }
+}
+
 /* ---------- trayectoria ---------- */
 .cv {
   padding: 88px 0 72px;
