@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Career } from './components/Career';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { Help } from './components/Help';
 import { Hero } from './components/Hero';
 import { Made } from './components/Made';
 import { Now } from './components/Now';
@@ -23,6 +24,7 @@ export default function App() {
         <main id="contenido" tabIndex={-1}>
           <Hero />
           <Now />
+          <Help />
           <Made />
           <OffHours />
           <Career />

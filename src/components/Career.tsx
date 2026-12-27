@@ -45,7 +45,13 @@ export function Career() {
             <h3 className="t">{c.eduTitle}</h3>
             {c.education.map((e) => (
               <p key={e.title}>
-                {e.title}
+                {e.href ? (
+                  <a href={e.href} target="_blank" rel="noopener">
+                    {e.title}
+                  </a>
+                ) : (
+                  e.title
+                )}
                 <span>{e.place}</span>
               </p>
             ))}

@@ -21,6 +21,7 @@ export const LINKS = {
   linkedin: 'https://www.linkedin.com/in/lcespedessep',
   linkedinLabel: 'linkedin.com/in/lcespedessep',
   site: 'lcespedes.dev',
+  azureAi: 'https://learn.microsoft.com/api/credentials/share/es-es/LuisCespedesSepulveda-7672/26A85DE77812576D?sharingId=48569BDE569054F4',
   monsterCounter: 'https://play.google.com/store/apps/details?id=com.monstercounter.app',
 };
 
@@ -34,7 +35,9 @@ export interface Project {
   where: string;
   text: string;
   tech: string;
-  /** versión más sobria para el CV impreso */
+  /** lo más destacado, en renglones cortos */
+  points?: string[];
+  /** versión para el CV impreso, donde no van los renglones de `points` */
   printText?: string;
   link?: { href: string; label: string };
 }
@@ -52,6 +55,8 @@ export interface Job {
 export interface Education {
   title: string;
   place: string;
+  /** dónde comprobarlo */
+  href?: string;
 }
 
 export interface ToolGroup {
@@ -96,6 +101,11 @@ export interface Content {
     sticky: string;
     where: string;
     items: string[];
+  };
+  help: {
+    title: string;
+    lede: string;
+    items: { title: string; text: string }[];
   };
   made: {
     title: string;
@@ -231,6 +241,32 @@ const es: Content = {
       'Paso el día con **Claude Code** y flujos multi-agente.',
     ],
   },
+  help: {
+    title: 'En qué puedo ayudar',
+    lede: 'Todo esto ya lo hice en algún proyecto de los de más abajo.',
+    items: [
+      {
+        title: 'Agentes de IA que hacen cosas',
+        text: 'Consultan datos, proponen cambios y esperan a que una persona confirme antes de tocar algo importante. Con permisos, límites de uso y registro de lo que hicieron.',
+      },
+      {
+        title: 'Sistemas de gestión a medida',
+        text: 'Cobros, documentos, permisos por perfil y un portal para los clientes. Sirven para reemplazar la planilla que ya no da más.',
+      },
+      {
+        title: 'Apps móviles',
+        text: 'Desde la base de datos hasta la ficha en Google Play, y que sigan funcionando cuando no hay señal.',
+      },
+      {
+        title: 'Migrar sistemas antiguos',
+        text: 'Juntar datos de varios sistemas en uno solo, dejando registrada cada corrección y sin seguir si algo no cuadra.',
+      },
+      {
+        title: 'Integraciones y despliegue',
+        text: 'APIs REST y SOAP, Docker, la nube o un servidor propio, con pruebas automáticas y respaldos cifrados.',
+      },
+    ],
+  },
   made: {
     title: 'Cosas que he hecho',
     lede: 'Algunas son trabajo, otras son por gusto.',
@@ -245,6 +281,22 @@ const es: Content = {
         tech: 'Bedrock Agents, AgentCore, Claude, Lambda',
       },
       {
+        id: 'crm',
+        title: 'Gestión para un estudio contable',
+        where: 'proyecto aparte',
+        text: 'El sistema con el que se manejan clientes, cobros y documentos, con un asistente de Claude que ejecuta las acciones solo cuando alguien las confirma.',
+        printText: 'Clientes, cobros y documentos cifrados, con un asistente de Claude (48 herramientas) que actúa solo con confirmación. Más de 1.700 pruebas automáticas y migración desde dos sistemas antiguos.',
+        points: [
+          'El asistente tiene 48 herramientas propias, y cada una respeta los permisos de quien pregunta.',
+          'Lee formularios tributarios en PDF y avisa si algo no calza.',
+          'Guarda los documentos cifrados, con copias que se revisan cada noche.',
+          'Reemplazó a dos sistemas antiguos, con una migración que se puede repetir y comprobar.',
+          'Tiene más de 1.700 pruebas automáticas.',
+          'También trabajé en su sitio web, en Angular: versión móvil, contacto por WhatsApp y publicación automática.',
+        ],
+        tech: 'Laravel, Vue, Claude, Python, Docker',
+      },
+      {
         id: 'observabilidad',
         title: 'Observabilidad de agentes',
         where: 'trabajo',
@@ -252,18 +304,17 @@ const es: Content = {
         tech: 'Rust, Tauri, Vue, BigQuery',
       },
       {
-        id: 'crm',
-        title: 'Gestión para un estudio contable',
-        where: 'proyecto aparte',
-        text: 'Un CRM interno con un asistente de Claude: propone acciones y las ejecuta solo cuando alguien las confirma. También ayuda con el manejo de documentos.',
-        tech: 'Laravel, Claude API',
-      },
-      {
         id: 'monster',
         title: 'Monster Counter',
         where: 'propio',
         text: 'Una app Android para registrar y coleccionar latas de Monster. Está en Google Play; la comunidad pide sabores nuevos y yo los agrego.',
-        tech: 'Expo, React Native, Supabase',
+        points: [
+          'Funciona sin conexión y se sincroniza después.',
+          'Tiene un widget para anotar una lata sin abrir la app.',
+          'Trae una comunidad con fotos, comentarios, ranking y moderación.',
+          'Está en 12 idiomas y va en unas 50 versiones.',
+        ],
+        tech: 'Expo, React Native, Supabase, SQLite, Cloudflare R2',
         link: { href: LINKS.monsterCounter, label: 'Ver en Google Play' },
       },
       {
@@ -274,11 +325,38 @@ const es: Content = {
         tech: 'TypeScript, Rust, Python',
       },
       {
+        id: 'encendido',
+        title: 'Encendido remoto de equipos',
+        where: 'proyecto aparte',
+        text: 'Una app web para prender computadores a distancia y ver cuáles están encendidos. Cada persona ve solo los suyos.',
+        tech: 'Python, Flask, Vue',
+      },
+      {
+        id: 'mascotas',
+        title: 'Reservas para una peluquería de mascotas',
+        where: 'proyecto aparte',
+        text: 'Agenda con cupos para un servicio a domicilio, con vistas distintas para clientes, empleados y administración.',
+        tech: 'NestJS, Ionic, Angular, PostgreSQL',
+      },
+      {
+        id: 'video',
+        title: 'Streaming de video',
+        where: 'prueba de concepto',
+        text: 'Un servidor que convierte películas mientras las transmite, usando la tarjeta de video si hay una, y que arma solo su catálogo.',
+        tech: 'Java, Spring Boot, FFmpeg',
+      },
+      {
+        id: 'sitio',
+        title: 'Este sitio',
+        where: 'propio',
+        text: 'La terminal, la habitación y la moto en 3D, que se genera por código, sin archivo de modelo. Lo hice trabajando con Claude Code.',
+        tech: 'React, TypeScript, three.js',
+      },
+      {
         id: 'addons',
         title: 'Addons de World of Warcraft',
         where: 'hobby',
         text: 'Pequeñas mejoras a la interfaz del juego cuando algo me molesta.',
-        printText: 'Pequeñas mejoras a la interfaz del juego.',
         tech: 'Lua',
       },
     ],
@@ -382,7 +460,7 @@ const es: Content = {
         period: '2021 → 2022',
         company: 'Grupo Firma',
         role: 'Full Stack',
-        work: 'Lideré un equipo de cuatro personas en un sistema de RR. HH. con Node y Angular.',
+        work: 'Lideré un equipo de cuatro personas en un sistema de RR. HH. con Node y Angular. Hice los contratos y anexos en PDF y la carga automática de la UF y el dólar.',
       },
       {
         period: '2018 → 2021',
@@ -393,6 +471,7 @@ const es: Content = {
     ],
     eduTitle: 'Formación',
     education: [
+      { title: 'Microsoft Certified: Azure AI Fundamentals', place: 'Examen AI-901, noviembre de 2026', href: LINKS.azureAi },
       { title: 'Ingeniería en Ejecución Informática', place: 'Universidad Católica del Maule, egresado' },
       { title: 'Analista Programador', place: 'CFT San Agustín' },
     ],
@@ -413,8 +492,8 @@ const es: Content = {
         ],
       },
       { name: 'Lenguajes', items: ['Java', 'TypeScript', 'Python', 'Rust', 'SQL', 'PHP'] },
-      { name: 'Backend', items: ['Spring Boot', 'Node.js', 'FastAPI', 'Laravel', 'REST/OpenAPI', 'SOAP'] },
-      { name: 'Frontend y apps', items: ['Vue 3', 'React', 'Angular', 'Expo/React Native', 'Tauri'] },
+      { name: 'Backend', items: ['Spring Boot', 'Node.js', 'NestJS', 'FastAPI', 'Flask', 'Laravel', 'REST/OpenAPI', 'SOAP'] },
+      { name: 'Frontend y apps', items: ['Vue 3', 'React', 'Angular', 'Ionic', 'Expo/React Native', 'Tauri', 'three.js'] },
       {
         name: 'Cloud y datos',
         items: [
@@ -428,9 +507,12 @@ const es: Content = {
           'PostgreSQL',
           'MySQL',
           'SQL Server',
+          'SQLite',
+          'Supabase',
+          'Cloudflare R2',
         ],
       },
-      { name: 'Infra', items: ['Docker', 'Kubernetes', 'CI/CD', 'Linux', 'Git'] },
+      { name: 'Infra y pruebas', items: ['Docker', 'Kubernetes', 'GitHub Actions', 'Jenkins', 'Linux', 'Git', 'Pest', 'Maestro'] },
     ],
     cvButton: 'Imprimir o guardar en PDF',
     cvHint: 'Se abre el diálogo de impresión.',
@@ -462,6 +544,7 @@ const es: Content = {
     help: [
       ['whoami', 'quién soy, en corto'],
       ['now', 'en qué estoy estos días'],
+      ['skills', 'en qué puedo ayudar'],
       ['projects', 'cosas que he hecho (alias: ls)'],
       ['cv', 'trayectoria resumida'],
       ['hobbies', 'fuera de horario'],
@@ -561,6 +644,32 @@ const en: Content = {
       'I spend the day in **Claude Code** and multi-agent workflows.',
     ],
   },
+  help: {
+    title: 'What I can help with',
+    lede: "I've already done all of this in one of the projects further down.",
+    items: [
+      {
+        title: 'AI agents that get things done',
+        text: 'They look things up, propose changes and wait for a person to confirm before touching anything important. With permissions, usage limits and a record of what they did.',
+      },
+      {
+        title: 'Custom management systems',
+        text: 'Billing, documents, role-based permissions and a customer portal. Good for replacing the spreadsheet that has outgrown itself.',
+      },
+      {
+        title: 'Mobile apps',
+        text: 'From the database to the Google Play listing, and still working when there is no signal.',
+      },
+      {
+        title: 'Moving off old systems',
+        text: "Bringing data from several systems into one, recording every correction and stopping if something doesn't add up.",
+      },
+      {
+        title: 'Integrations and deployment',
+        text: 'REST and SOAP APIs, Docker, the cloud or your own server, with automated tests and encrypted backups.',
+      },
+    ],
+  },
   made: {
     title: "Things I've made",
     lede: 'Some are work, some are for fun.',
@@ -575,6 +684,22 @@ const en: Content = {
         tech: 'Bedrock Agents, AgentCore, Claude, Lambda',
       },
       {
+        id: 'crm',
+        title: 'Back office for an accounting firm',
+        where: 'side project',
+        text: 'The system that handles clients, billing and documents, with a Claude assistant that only carries out actions once someone confirms them.',
+        printText: 'Clients, billing and encrypted documents, with a Claude assistant (48 tools) that only acts once confirmed. More than 1,700 automated tests, and a migration from two older systems.',
+        points: [
+          'The assistant has 48 tools of its own, and each one respects the permissions of whoever is asking.',
+          "It reads tax forms in PDF and flags anything that doesn't match.",
+          'It stores documents encrypted, with copies that are checked every night.',
+          'It replaced two older systems, with a migration that can be repeated and verified.',
+          'It has more than 1,700 automated tests.',
+          'I also worked on their website, in Angular: mobile version, WhatsApp contact and automatic publishing.',
+        ],
+        tech: 'Laravel, Vue, Claude, Python, Docker',
+      },
+      {
         id: 'observabilidad',
         title: 'Agent observability',
         where: 'work',
@@ -582,18 +707,17 @@ const en: Content = {
         tech: 'Rust, Tauri, Vue, BigQuery',
       },
       {
-        id: 'crm',
-        title: 'Back office for an accounting firm',
-        where: 'side project',
-        text: 'An internal CRM with a Claude assistant: it proposes actions and only carries them out once someone confirms. It also helps with document handling.',
-        tech: 'Laravel, Claude API',
-      },
-      {
         id: 'monster',
         title: 'Monster Counter',
         where: 'my own',
         text: "An Android app to log and collect Monster cans. It's on Google Play; the community asks for new flavors and I add them.",
-        tech: 'Expo, React Native, Supabase',
+        points: [
+          'It works offline and syncs later.',
+          'It has a widget to log a can without opening the app.',
+          'It includes a community with photos, comments, a ranking and moderation.',
+          "It's in 12 languages and has had around 50 versions.",
+        ],
+        tech: 'Expo, React Native, Supabase, SQLite, Cloudflare R2',
         link: { href: LINKS.monsterCounter, label: 'Get it on Google Play' },
       },
       {
@@ -604,11 +728,38 @@ const en: Content = {
         tech: 'TypeScript, Rust, Python',
       },
       {
+        id: 'encendido',
+        title: 'Remote power-on for computers',
+        where: 'side project',
+        text: 'A web app to turn computers on from afar and see which ones are running. Each person only sees their own.',
+        tech: 'Python, Flask, Vue',
+      },
+      {
+        id: 'mascotas',
+        title: 'Bookings for a pet groomer',
+        where: 'side project',
+        text: 'A calendar with time slots for an at-home service, with separate views for customers, staff and admins.',
+        tech: 'NestJS, Ionic, Angular, PostgreSQL',
+      },
+      {
+        id: 'video',
+        title: 'Video streaming',
+        where: 'proof of concept',
+        text: 'A server that converts movies while it streams them, using the graphics card if there is one, and builds its own catalog.',
+        tech: 'Java, Spring Boot, FFmpeg',
+      },
+      {
+        id: 'sitio',
+        title: 'This site',
+        where: 'my own',
+        text: 'The terminal, the room and the 3D motorcycle, which is generated by code, with no model file. I made it working with Claude Code.',
+        tech: 'React, TypeScript, three.js',
+      },
+      {
         id: 'addons',
         title: 'World of Warcraft addons',
         where: 'hobby',
         text: 'Small improvements to the game UI whenever something bugs me.',
-        printText: 'Small improvements to the game UI.',
         tech: 'Lua',
       },
     ],
@@ -712,7 +863,7 @@ const en: Content = {
         period: '2021 → 2022',
         company: 'Grupo Firma',
         role: 'Full Stack',
-        work: 'Led a team of four on an HR system built with Node and Angular.',
+        work: 'Led a team of four on an HR system built with Node and Angular. I built the PDF contracts and addenda, and the automatic loading of UF and dollar rates.',
       },
       {
         period: '2018 → 2021',
@@ -723,6 +874,7 @@ const en: Content = {
     ],
     eduTitle: 'Education',
     education: [
+      { title: 'Microsoft Certified: Azure AI Fundamentals', place: 'Exam AI-901, November 2026', href: LINKS.azureAi },
       {
         title: 'Computer Engineering (Ingeniería en Ejecución Informática)',
         place: 'Universidad Católica del Maule, coursework completed',
@@ -746,8 +898,8 @@ const en: Content = {
         ],
       },
       { name: 'Languages', items: ['Java', 'TypeScript', 'Python', 'Rust', 'SQL', 'PHP'] },
-      { name: 'Backend', items: ['Spring Boot', 'Node.js', 'FastAPI', 'Laravel', 'REST/OpenAPI', 'SOAP'] },
-      { name: 'Frontend and apps', items: ['Vue 3', 'React', 'Angular', 'Expo/React Native', 'Tauri'] },
+      { name: 'Backend', items: ['Spring Boot', 'Node.js', 'NestJS', 'FastAPI', 'Flask', 'Laravel', 'REST/OpenAPI', 'SOAP'] },
+      { name: 'Frontend and apps', items: ['Vue 3', 'React', 'Angular', 'Ionic', 'Expo/React Native', 'Tauri', 'three.js'] },
       {
         name: 'Cloud and data',
         items: [
@@ -761,9 +913,12 @@ const en: Content = {
           'PostgreSQL',
           'MySQL',
           'SQL Server',
+          'SQLite',
+          'Supabase',
+          'Cloudflare R2',
         ],
       },
-      { name: 'Infra', items: ['Docker', 'Kubernetes', 'CI/CD', 'Linux', 'Git'] },
+      { name: 'Infra and testing', items: ['Docker', 'Kubernetes', 'GitHub Actions', 'Jenkins', 'Linux', 'Git', 'Pest', 'Maestro'] },
     ],
     cvButton: 'Print or save as PDF',
     cvHint: 'This opens the print dialog.',
@@ -795,6 +950,7 @@ const en: Content = {
     help: [
       ['whoami', 'who I am, briefly'],
       ['now', "what I'm up to these days"],
+      ['skills', 'what I can help with'],
       ['projects', "things I've made (alias: ls)"],
       ['cv', 'career, short version'],
       ['hobbies', 'off hours'],

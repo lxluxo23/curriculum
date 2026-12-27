@@ -19,6 +19,7 @@ export const COMPLETIONS = [
   'help',
   'whoami',
   'now',
+  'skills',
   'projects',
   'cv',
   'hobbies',
@@ -84,6 +85,9 @@ export function run(raw: string, t: Content): Line[] {
     case 'now':
     case 'ahora':
       return [{ text: plain(t.now.where), cls: 'em' }, ...t.now.items.map((s) => ({ text: `· ${plain(s)}` }))];
+    case 'skills':
+    case 'habilidades':
+      return t.help.items.flatMap((h) => [{ text: h.title, cls: 'em' as const }, { text: `  ${h.text}` }]);
     case 'projects':
     case 'proyectos':
     case 'ls':

@@ -5,8 +5,8 @@ import { useLang } from '../i18n/useLang';
 export function PrintCV() {
   const { t } = useLang();
   const c = t.cv;
-  // The airline agents are already told under the current job.
-  const projects = t.made.projects.filter((p) => p.id !== 'agentes');
+  // Only the strongest ones, so it fits on one page. The airline agents are already told under the current job.
+  const projects = t.made.projects.filter((p) => ['observabilidad', 'crm', 'monster', 'mcp', 'mascotas'].includes(p.id));
   return (
     <div className="print-cv">
       <header>
@@ -72,7 +72,7 @@ export function PrintCV() {
         <h2>{t.print.eduTitle}</h2>
         {c.education.map((e) => (
           <p key={e.title}>
-            <strong>{e.title}</strong>. {e.place}
+            <strong>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</strong>. {e.place}
           </p>
         ))}
       </section>

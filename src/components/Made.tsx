@@ -15,11 +15,23 @@ function Tech({ project }: { project: Project }) {
   );
 }
 
+function Points({ project }: { project: Project }) {
+  if (!project.points) return null;
+  return (
+    <ul className="points">
+      {project.points.map((p) => (
+        <li key={p}>{p}</li>
+      ))}
+    </ul>
+  );
+}
+
 function Item({ project }: { project: Project }) {
   return (
     <article className="item">
       <h3>{project.title}</h3>
       <p className="tx">{project.text}</p>
+      <Points project={project} />
       <Tech project={project} />
     </article>
   );
@@ -44,6 +56,7 @@ export function Made() {
             <div>
               <h3>{featured.title}</h3>
               <p className="tx">{featured.text}</p>
+              <Points project={featured} />
               <Tech project={featured} />
               {featured.link && (
                 <a className="btn" href={featured.link.href} target="_blank" rel="noopener">
@@ -58,12 +71,12 @@ export function Made() {
             </div>
           </article>
           <div className="side">
-            {pick('observabilidad', 'crm').map((p) => (
+            {pick('crm', 'observabilidad').map((p) => (
               <Item key={p.id} project={p} />
             ))}
           </div>
           <div className="small">
-            {pick('mcp', 'addons').map((p) => (
+            {pick('mcp', 'encendido', 'mascotas', 'video', 'sitio', 'addons').map((p) => (
               <Item key={p.id} project={p} />
             ))}
           </div>
