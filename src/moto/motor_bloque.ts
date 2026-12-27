@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { pieza, pt, cajaRedonda } from './base';
 import type { Perno, Px } from './base';
 import { lienzo } from './texturas';
-import { manguera, EJE_Z, V, forma, fundir, giro, relieve, relievePx, vastago, aMetros } from './motor_util';
+import { cano, manguera, EJE_Z, V, forma, fundir, giro, relieve, relievePx, vastago, aMetros } from './motor_util';
 import type { Tornilleria, MaterialesMotor, V2 } from './motor_util';
 import { crearTapaDerecha } from './motor_tapa';
 
@@ -20,16 +20,18 @@ export function crearBloque(g: THREE.Group, mat: MaterialesMotor, tor: Torniller
 }
 
 function crearCarter(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
-  const delantero: Px[] = [[300, 211.5], [327, 211.5], [336, 217.5], [343.6, 226], [345, 238], [340.5, 249], [331, 257], [300, 258]];
+  // El lado izquierdo se recoge y ciñe la tapa del generador; el resto de la nariz queda más adentro
+  const delantero: Px[] = [[300, 211.5], [325, 211.5], [332.5, 216.5], [336.8, 224.5], [337.6, 238], [334, 246.5], [327, 252.5], [300, 253]];
   // Mitades separadas 1,6 mm por la junta central; el labio de union sobresale del contorno
-  fundir(g, 'carter', mat.motor, [
+  fundir(g, 'carter', mat.carter, [
     relievePx(CARTER, 2, 0.0008, 0.079, { bisel: 0.007 }),
-    relievePx(CARTER, 2, -0.0008, -0.055, { bisel: 0.007 }),
-    relievePx(delantero, 2, -0.045, -0.08, { bisel: 0.006 }),
+    relievePx(CARTER, 2, -0.0008, -0.032, { bisel: 0.007 }),
+    relievePx([[272.8, 236], [274.5, 224], [286, 214], [301, 211.5], [301, 257], [292, 258], [277, 253]], 2, -0.025, -0.055, { bisel: 0.006 }),
+    relievePx(delantero, 2, -0.02, -0.08, { bisel: 0.006 }),
     relievePx(CARTER, 2, 0.0008, 0.0075, { bisel: 0.002, expandir: 0.006 }),
     relievePx(CARTER, 2, -0.0008, -0.0075, { bisel: 0.002, expandir: 0.006 }),
     // Nervios de refuerzo bajo el carter y en el techo trasero
-    ...[-0.05, -0.028, 0.028, 0.05].map((z) => relievePx([[286, 254], [334, 249], [331, 260], [289, 260.3]], 2, z - 0.0022, z + 0.0022, { bisel: 0.0015, segmentos: 1, curva: 3 })),
+    ...[-0.028, 0.028, 0.05].map((z) => relievePx([[286, 254], [334, 249], [331, 260], [289, 260.3]], 2, z - 0.0022, z + 0.0022, { bisel: 0.0015, segmentos: 1, curva: 3 })),
     ...[-0.034, 0.024, 0.046].map((z) => relievePx([[277, 222], [288, 211], [302, 209.5], [302, 216], [284, 224]], 2, z - 0.002, z + 0.002, { bisel: 0.0014, segmentos: 1, curva: 3 })),
     // Alojamientos de los pernos de union
     ...([[279, 218.5], [293, 211.6], [338.6, 219], [345, 235], [337, 253], [310, 258.6], [284, 256.6]] as Px[]).map(([x, y]) => vastago(pt(x, y, -0.02), pt(x, y, 0.02), 0.0075, 16)),
@@ -54,17 +56,20 @@ function crearTapaEncendido(g: THREE.Group, mat: MaterialesMotor, tor: Torniller
   /** Perfil [radio, z] a escala. */
   const perfil = (p: V2[]) => p.map(([r, z]): V2 => [r * K, z]);
   const en = (a: number, r: number, z: number) => V(c.x + Math.cos(a) * r * K, c.y + Math.sin(a) * r * K, z);
-  const fijas = [0.35, 1.45, 2.35, 3.6, 4.9];
+  const fijas: Px[] = [[334.6, 228.4], [335.4, 238.4], [321.8, 213.6]];
   fundir(g, 'tapa_encendido', mat.tapa, [
     giro(perfil([[0, 0.07], [0.086, 0.07], [0.086, 0.0805], [R, 0.0825], [R, 0.1085], [0.0822, 0.1125], [0.079, 0.1148], [0.0555, 0.1152], [0.0545, 0.1168], [0.053, 0.1172], [0.0515, 0.1168], [0.0505, 0.1148], [0.0285, 0.1148], [0.0275, 0.1138], [0, 0.1138]]), c, n, 64),
-    ...fijas.map((a) => vastago(en(a, 0.0868, -0.06), en(a, 0.0868, -0.087), 0.0085, 16)),
+    ...fijas.map(([x, y]) => vastago(pt(x, y, -0.06), pt(x, y, -0.083), 0.0085, 16)),
     // Nervios radiales entre el aro y el canto
     ...[0.62, 1.95, 3.3, 5.1].map((a) => { const p = en(a, 0.067, -0.1153); return cajaRedonda(0.024 * K, 0.0026, 0.0022, 0.0009, 1).rotateZ(a).translate(p.x, p.y, p.z); }),
     // Salida del cableado del estator hacia atras
     relievePx([[299, 226], [306, 218], [313, 224], [304, 236]], 1.5, -0.06, -0.093, { bisel: 0.004, segmentos: 2 }),
   ]);
   pieza(g, 'junta_encendido', giro(perfil([[0, 0.074], [0.0868, 0.074], [0.0868, 0.0782], [0, 0.0782]]), c, n, 64), mat.aluminio);
-  tor.poner(g, fijas.map((a) => ({ pos: en(a, 0.0885, -0.088), normal: n })), mat.acero, 0.0052);
+  tor.poner(g, fijas.map(([x, y]) => ({ pos: pt(x, y, -0.084), normal: n })), mat.acero, 0.0052);
+  // Tapón ranurado de la marca de encendido, entre la tapa y el cilindro
+  const marca = pt(314.6, 216.6, 0);
+  fundir(g, 'tapon_encendido', mat.carter, [giro([[0.0062, 0.078], [0.0115, 0.078], [0.0115, 0.0825], [0.0105, 0.0838], [0.0085, 0.0838], [0.008, 0.0825], [0, 0.0825]], marca, n, 28), cajaRedonda(0.0145, 0.0022, 0.002, 0.0006, 1).rotateZ(0.2).translate(marca.x, marca.y, -0.083)]);
   const arco = lienzo(512, 512, (x, w) => {
     x.clearRect(0, 0, w, w);
     x.fillStyle = x.strokeStyle = '#ffffff';
@@ -103,37 +108,40 @@ function crearTapaPinon(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) 
     ...fij.map(([x, y]) => vastago(pt(x, y, -0.06), pt(x, y, -0.1185), 0.0072, 16)),
   ]);
   fundir(g, 'tapa_pinon_ranuras', mat.cable, [283, 287, 291].map((x) => relievePx([[x, 236], [x + 1.4, 236], [x + 2.8, 225.6], [x + 1.4, 225.6]], 0.6, -0.12, -0.1265, { bisel: 0.0003, segmentos: 1 })));
-  tor.poner(g, fij.map(([x, y]) => ({ pos: pt(x, y, -0.1195), normal: ATRAS_Z })), mat.acero, 0.0048);
+  tor.poner(g, fij.map(([x, y]) => ({ pos: pt(x, y, -0.1202), normal: ATRAS_Z })), mat.acero, 0.0048);
 }
 
-/** Motor de partida: cilindro gris atravesado detras del cilindro, con su tapa de engranajes debajo. */
+/** Motor de partida: cilindro gris oscuro atravesado detrás del cilindro, con su tapa de engranajes debajo. */
 function crearPartida(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
-  const [x, y] = [295.6, 204];
+  const [x, y] = [298.2, 201.2];
   const eje = pt(x, y, -0.07);
+  // Pernos largos que cierran el cabezal
+  const largos = [2.75, 5.9].map((a) => V(eje.x + Math.cos(a) * 0.0265, eje.y + Math.sin(a) * 0.0265, 0));
   fundir(g, 'motor_partida', mat.partida, [
-    giro([[0, 0.012], [0.0225, 0.012], [0.0232, 0.0135], [0.0232, 0.1], [0.0215, 0.103], [0, 0.103]], eje, EJE_Z, 40),
+    giro([[0, 0.002], [0.02, 0.002], [0.0258, 0.0045], [0.0274, 0.0085], [0.0274, 0.0235], [0.0262, 0.0242], [0.0262, 0.0258], [0.0272, 0.0265], [0.0272, 0.099], [0.025, 0.103], [0, 0.103]], eje, EJE_Z, 44),
+    ...largos.map((p) => vastago(p.clone().setZ(-0.0685), p.clone().setZ(-0.05), 0.0056, 14)),
   ]);
-  fundir(g, 'motor_partida_cabezal', mat.aluminio, [
-    giro([[0, 0.002], [0.0185, 0.002], [0.0238, 0.005], [0.0244, 0.007], [0.0244, 0.0165], [0.0232, 0.0175], [0, 0.0175]], eje, EJE_Z, 40),
-    ...[0.5, Math.PI + 0.5].map((a) => vastago(V(eje.x + Math.cos(a) * 0.0262, eje.y + Math.sin(a) * 0.0262, -0.067), V(eje.x + Math.cos(a) * 0.0262, eje.y + Math.sin(a) * 0.0262, -0.0535), 0.006, 14)),
-  ]);
-  tor.poner(g, [0.5, Math.PI + 0.5].map((a) => ({ pos: V(eje.x + Math.cos(a) * 0.0262, eje.y + Math.sin(a) * 0.0262, -0.068), normal: ATRAS_Z })), mat.acero, 0.0044);
-  // Caja de reduccion: disco con la mitad inferior realzada y tres pernos
-  const t = pt(302, 213.2, 0);
-  const fijas = [0.75, 2.75, 4.9];
+  tor.poner(g, largos.map((p) => ({ pos: p.clone().setZ(-0.0695), normal: ATRAS_Z })), mat.acero, 0.0042);
+  // Caja de reducción: disco con la mitad inferior realzada, tres pernos y nariz que recibe el eje del motor
+  const t = pt(302, 213.6, 0);
+  const fijas = [0.5, 2.6, 4.72];
+  const enBorde = (a: number, z: number) => V(t.x + Math.cos(a) * 0.043, t.y + Math.sin(a) * 0.043, z);
   const borde = Array.from({ length: 19 }, (_, i): V2 => { const a = Math.PI * (1.02 + (0.96 * i) / 18); return [t.x + Math.cos(a) * 0.0355, t.y + 0.006 + Math.sin(a) * 0.0355]; });
   fundir(g, 'tapa_reduccion', mat.tapa, [
     giro([[0, 0.045], [0.0425, 0.045], [0.0425, 0.0835], [0.041, 0.0865], [0.038, 0.0875], [0, 0.0875]], t, ATRAS_Z, 40),
     relieve(new THREE.Shape(borde.map(([a, b]) => new THREE.Vector2(a, b))), -0.08, -0.0905, { bisel: 0.0015, segmentos: 1 }),
-    vastago(pt(x, y, -0.071), pt(x, y, -0.0595), 0.0135, 22),
-    relievePx([[292, 203], [300, 202], [309, 211], [303, 217], [293, 211]], 2, -0.052, -0.0705, { bisel: 0.003, segmentos: 2 }),
-    ...fijas.map((a) => vastago(V(t.x + Math.cos(a) * 0.0415, t.y + Math.sin(a) * 0.0415, -0.05), V(t.x + Math.cos(a) * 0.0415, t.y + Math.sin(a) * 0.0415, -0.0835), 0.0072, 14)),
+    vastago(pt(x + 0.3, y + 1.4, -0.06), pt(x + 0.3, y + 1.4, -0.0845), 0.0155, 26, 0.004),
+    relievePx([[295.4, 203], [301.6, 202.2], [306.6, 209], [295.6, 210]], 1, -0.06, -0.084, { bisel: 0.004, segmentos: 2 }),
+    ...fijas.map((a) => vastago(enBorde(a, -0.05), enBorde(a, -0.0835), 0.0078, 14)),
   ]);
-  tor.poner(g, fijas.map((a) => ({ pos: V(t.x + Math.cos(a) * 0.0415, t.y + Math.sin(a) * 0.0415, -0.0845), normal: ATRAS_Z })), mat.acero, 0.0052);
-  const borne = pt(294, 200.6, -0.03);
-  const arriba = V(-0.5, 1, 0);
-  fundir(g, 'borne_partida', mat.zinc, [giro([[0, -0.004], [0.0065, -0.004], [0.0065, 0.003], [0.003, 0.003], [0.003, 0.011], [0, 0.011]], borne, arriba, 6)]);
-  pieza(g, 'cable_partida', manguera([borne.clone().add(V(-0.004, 0.007, 0)), pt(291, 197, -0.034), pt(288, 194, -0.046), pt(285, 191, -0.056)], 0.0036), mat.cable);
+  tor.poner(g, fijas.map((a) => ({ pos: enBorde(a, -0.0845), normal: ATRAS_Z })), mat.acero, 0.0052);
+  // Terminal arriba del motor: capuchón de goma acodado, tramo rojo a la vista y funda hasta el ramal
+  const borne = pt(299.2, 195.8, -0.052);
+  const codo = [borne, borne.clone().add(V(0, 0.011, -0.001)), borne.clone().add(V(-0.006, 0.0165, -0.003)), borne.clone().add(V(-0.0165, 0.013, -0.006))];
+  fundir(g, 'borne_partida', mat.goma, [cano(new THREE.CatmullRomCurve3(codo), 0.0062, 14, 14), vastago(borne.clone().add(V(0, -0.004, 0)), borne.clone().add(V(0, 0.003, 0)), 0.0085, 16)]);
+  const [sale, funda] = [codo[3], pt(292.4, 195.6, -0.064)];
+  pieza(g, 'cable_partida_rojo', manguera([codo[2], sale, funda, pt(290.5, 196.8, -0.068)], 0.0028), mat.rojo);
+  pieza(g, 'cable_partida', manguera([funda, pt(290.5, 196.8, -0.068), pt(286, 197.6, -0.076), pt(279, 195.5, -0.0785), pt(270.4, 191, -0.08)], 0.0042), mat.cable);
 }
 
 function crearAnclajes(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {

@@ -3,7 +3,7 @@
  * las gráficas en `carroceria_graficas.ts` y el mallado de paneles en `carroceria_piel.ts`.
  */
 import * as THREE from 'three';
-import { ESCALA, PX_CENTRO, ambosLados, barra, cajaRedonda, interpolar, pernos, pieza, pt, tubo } from './base';
+import { ESCALA, PX_CENTRO, ambosLados, barra, interpolar, pernos, pieza, pt, tubo } from './base';
 import type { Lado, Perno, Px } from './base';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { crearCola } from './carroceria_cola';
@@ -266,11 +266,11 @@ function crearEstanque(g: THREE.Object3D, mat: Materiales, pintura: THREE.Materi
   });
   ambosLados((lado) => pieza(g, 'repisa_carenado', paraLado(repisa, lado), mat.negroMate));
 
-  // Calcomanía de instrucciones frente al asiento, algo cargada a la izquierda
+  // Calcomanía de instrucciones frente al asiento, centrada en el lomo
   const [n, m] = [8, 6];
   const adhesivo = rejilla(n, m * 2 + 1, (i, j) => {
     const cara = j <= m;
-    const lateral = THREE.MathUtils.lerp(-0.052, 0.012, (cara ? j : m * 2 + 1 - j) / m);
+    const lateral = THREE.MathUtils.lerp(-0.034, 0.034, (cara ? j : m * 2 + 1 - j) / m);
     const u = THREE.MathUtils.lerp(0.385, 0.435, i / n);
     const z = Math.abs(lateral);
     const fila = Math.min(LOMO, (z / punto(u, LOMO, 1).z) * LOMO);
@@ -282,46 +282,102 @@ function crearEstanque(g: THREE.Object3D, mat: Materiales, pintura: THREE.Materi
   crearTapaCombustible(g, mat);
 }
 
-/** Etiqueta negra con marco y renglones blancos. */
+/** Etiqueta negra con filete blanco, pestaña de título y las cuatro recomendaciones de fábrica. */
 function materialAdhesivo() {
-  const mapa = lienzo(512, 288, (c, w, h) => {
+  const mapa = lienzo(768, 464, (c, w, h) => {
     c.fillStyle = '#0c0d0f';
     c.fillRect(0, 0, w, h);
     c.strokeStyle = c.fillStyle = '#e6e9ec';
     c.lineWidth = 7;
-    c.strokeRect(14, 14, w - 28, h - 28);
-    c.fillRect(150, 40, 212, 22);
-    const r = azar(97);
-    for (let y = 84; y < h - 34; y += 26) {
-      for (let x = 40; x < w - 60;) {
-        const largo = 14 + r() * 46;
-        c.fillRect(x, y, Math.min(largo, w - 42 - x), 9);
-        x += largo + 9;
-      }
-    }
+    c.beginPath();
+    c.roundRect(12, 12, w - 24, h - 24, 22);
+    c.stroke();
+    // Pestaña clara con el título calado en negro
+    c.beginPath();
+    c.moveTo(12, 100);
+    c.lineTo(12, 34);
+    c.quadraticCurveTo(12, 12, 34, 12);
+    c.lineTo(392, 12);
+    c.lineTo(338, 100);
+    c.fill();
+    const fuente = '"Arial Narrow", Arial, "Liberation Sans", sans-serif';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#0c0d0f';
+    c.font = `900 60px ${fuente}`;
+    c.fillText('Atención', 44, 60, 280);
+    c.fillStyle = '#e6e9ec';
+    c.font = `700 45px ${fuente}`;
+    ['Preserve la naturaleza', 'Siempre use casco', 'Conduzca con precaución', 'Lea cuidadosamente el manual del', 'usuario antes de conducir'].forEach((t, i) => {
+      const y = 145 + i * 64;
+      if (i < 4) c.fillRect(42, y - 11, 22, 22);
+      c.fillText(t, 88, y, w - 130);
+    });
   });
   return new THREE.MeshPhysicalMaterial({ color: mapa ? 0xffffff : 0x0c0d0f, map: mapa, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.15 });
 }
 
-/** Tapa de aluminio al ras tipo aviación: aro apernado, disco con bisagra y bocallave. */
+/** Cara de la tapa de combustible: aluminio con los rótulos grabados. Arriba del lienzo = adelante de la moto. */
+function grabadoTapa() {
+  return lienzo(512, 512, (c, w) => {
+    const m = w / 2;
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, w, w);
+    c.fillStyle = c.strokeStyle = '#33373c';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '700 27px Arial, "Liberation Sans", sans-serif';
+    const arco = (t: string, centro: number, paso: number, radio: number) => [...t].forEach((letra, i) => {
+      const a = centro + (i - (t.length - 1) / 2) * paso;
+      c.save();
+      c.translate(m + Math.sin(a) * radio, m - Math.cos(a) * radio);
+      c.rotate(paso > 0 ? a : a + Math.PI);
+      c.fillText(letra, 0, 0);
+      c.restore();
+    });
+    arco('FRONT', 0, 0.125, 190);
+    arco('PUSH LOCK', Math.PI, -0.125, 190);
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(m, 24);
+    c.lineTo(m + 11, 46);
+    c.lineTo(m - 11, 46);
+    c.closePath();
+    c.stroke();
+    // Surcos a los costados, entre un rótulo y el otro
+    c.lineWidth = 7;
+    for (const a of [0, Math.PI]) {
+      c.beginPath();
+      c.arc(m, m, 190, a - 0.85, a + 0.85);
+      c.stroke();
+    }
+  });
+}
+
+/** Tapa de aluminio al ras: disco liso con rótulos y una lengüeta en T que se levanta para abrir. */
 function crearTapaCombustible(g: THREE.Object3D, mat: Materiales) {
   const tapa = new THREE.Group();
   tapa.name = 'tapa_combustible';
   tapa.position.copy(pt(...CENTRO_TAPA));
   g.add(tapa);
   const revolver = (nombre: string, perfil: Px[], m: THREE.Material) =>
-    pieza(tapa, nombre, new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r / 1000, y / 1000)), 48), m);
+    pieza(tapa, nombre, new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r / 1000, y / 1000)), 64), m);
   revolver('tapa_aro_goma', [[0, -8], [47, -8], [47.5, 0.4], [46.5, 1.4], [0, 1.4]], mat.goma);
-  revolver('tapa_aro', [[0, -6], [45, -6], [45, 2.4], [44, 3.6], [33, 4.2], [32.2, 3.6], [32, 1.8], [0, 1.8]], mat.aluminio);
-  revolver('tapa_disco', [[0, 0], [31, 0], [31, 3.4], [30, 4.4], [24, 4.8], [23.4, 4.2], [22.4, 4.2], [21.8, 4.9], [0, 5.3]], mat.acero);
-  pernos(tapa, 'tapa_pernos', Array.from({ length: 7 }, (_, i) => {
-    const a = (i / 7) * Math.PI * 2 + 0.45;
-    return { pos: new THREE.Vector3(Math.cos(a) * 0.0386, 0.0042, Math.sin(a) * 0.0386), normal: new THREE.Vector3(0, 1, 0) };
-  }), mat.acero, 0.0032, 'allen');
-  // Cubrellave ovalado con su ranura
-  pieza(tapa, 'tapa_bocallave', new THREE.CylinderGeometry(0.0085, 0.0095, 0.004, 28).scale(1.5, 1, 1), mat.aluminio, new THREE.Vector3(-0.004, 0.0068, 0));
-  pieza(tapa, 'tapa_ranura', cajaRedonda(0.0125, 0.0014, 0.0024, 0.0006), mat.cable, new THREE.Vector3(-0.004, 0.0088, 0));
-  pieza(tapa, 'tapa_bisagra', cajaRedonda(0.007, 0.006, 0.026, 0.0025), mat.aluminio, new THREE.Vector3(0.0315, 0.0045, 0));
+  revolver('tapa_disco', [[0, -6], [45, -6], [45, 2.6], [44.4, 3.7], [43, 4.2], [0, 4.2]], mat.aluminio);
+  const cara = new THREE.CircleGeometry(0.043, 64).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2);
+  const mapa = grabadoTapa();
+  pieza(tapa, 'tapa_grabado', cara, new THREE.MeshStandardMaterial({ color: 0xb2b6bb, map: mapa, roughness: 0.36, metalness: 0.88 }), new THREE.Vector3(0, 0.0043, 0));
+  // Contorno de la lengüeta en milímetros: [hacia un costado, hacia adelante]
+  const contorno = (d: number) => {
+    const t = new THREE.Shape();
+    ([[-13 - d, -17 - d], [13 + d, -17 - d], [13 + d, 1 - d], [21 + d, 1 - d], [21 + d, 7], [16, 14 + d], [-16, 14 + d], [-21 - d, 7], [-21 - d, 1 - d], [-13 - d, 1 - d]] as Px[])
+      .forEach(([x, y], i) => (i ? t.lineTo(x / 1000, y / 1000) : t.moveTo(x / 1000, y / 1000)));
+    return t;
+  };
+  const acostar = (geo: THREE.BufferGeometry) => geo.rotateX(-Math.PI / 2).rotateY(-Math.PI / 2);
+  pieza(tapa, 'tapa_ranura', acostar(new THREE.ShapeGeometry(contorno(1.1))), mat.cable, new THREE.Vector3(0, 0.0045, 0));
+  pieza(tapa, 'tapa_lengueta', acostar(new THREE.ExtrudeGeometry(contorno(-0.4), { depth: 0.0006, bevelThickness: 0.0005, bevelSize: 0.0005, bevelSegments: 2 })), mat.aluminio, new THREE.Vector3(0, 0.0046, 0));
+  // Hueco para el dedo, en el borde de adelante
+  pieza(tapa, 'tapa_hueco', new THREE.CircleGeometry(0.0095, 28).scale(1.35, 0.42, 1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), mat.gris, new THREE.Vector3(0.0085, 0.0058, 0));
 }
 
 // ───────────────────────────────────────────────────────────────── Asiento ──

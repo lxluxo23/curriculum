@@ -31,7 +31,7 @@ function crearColector(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
   const brida = (h: number, z: number, e: number) => giroBrida(relieve(forma([[-0.018, -h], [0.018, -h], [0.03, 0], [0.018, h], [-0.018, h], [-0.03, 0]], 0.012) as THREE.Shape, z, z + e, { bisel: 0.0015 })).translate(p0.x, p0.y, p0.z);
   const alto = V(-eje.y, eje.x, 0);
   const esparragos = [-1, 1].map((s) => p0.clone().addScaledVector(alto, s * 0.0325));
-  fundir(g, 'escape_brida', mat.acero, [
+  fundir(g, 'escape_brida', mat.partida, [
     brida(0.041, 0.003, 0.007),
     giro([[0, 0], [0.0238, 0], [0.0238, 0.014], [0.0215, 0.016], [0, 0.016]], p0, eje, 28),
     ...esparragos.map((p) => vastago(p.clone().addScaledVector(eje, -0.03), p.clone().addScaledVector(eje, 0.024), 0.0032, 10)),

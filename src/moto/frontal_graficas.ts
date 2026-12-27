@@ -153,7 +153,7 @@ const estrias = (oscuro: string, claro: string, color: boolean) => lienzo(512, 5
 export const relieveParabola = () => estrias('#101010', '#f0f0f0', false);
 export const brilloParabola = () => estrias('#8d959d', '#ffffff', true);
 
-/** Tablero: vidrio negro con LCD verdoso apaisado, botonera y testigos a la derecha. */
+/** Pantalla del tablero: LCD verdoso apaisado sobre fondo negro. */
 export const texturaPantalla = () => lienzo(1024, 512, (c, w, h) => {
   c.fillStyle = '#090b0c';
   c.fillRect(0, 0, w, h);
@@ -180,22 +180,6 @@ export const texturaPantalla = () => lienzo(1024, 512, (c, w, h) => {
   c.font = '700 32px "Courier New", monospace';
   c.fillText('ODO 012580', 206, 360);
   for (let i = 0; i < 6; i++) if (i < 5) c.fillRect(620, 330 - i * 24, 36 + i * 6, 16);
-  // Botonera y testigos apagados
-  const testigos = ['#1f6b3c', '#264f9c', '#1f6b3c', '#8a6414', '#8c241d'];
-  testigos.forEach((t, i) => {
-    c.fillStyle = '#15191b';
-    c.beginPath();
-    c.roundRect(770, 106 + i * 58, 150 - i * 10, 44, 8);
-    c.fill();
-    c.fillStyle = t;
-    c.beginPath();
-    c.arc(800, 128 + i * 58, 11, 0, 7);
-    c.fill();
-  });
-  c.fillStyle = '#8b9196';
-  c.font = '700 26px Arial, sans-serif';
-  c.fillText('MODE', 300, 430);
-  c.fillText('SET', 500, 430);
 });
 
 /** Copia un material y le pone la textura; sin DOM conserva el color liso. */

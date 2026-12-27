@@ -320,6 +320,19 @@ function arteTapa(c: Ctx, lado: Lado) {
   c.restore();
 }
 
+/** Jirones de la cola izquierda, calcados de la foto: [x0, y0, x1, y1, medio ancho]. */
+const JIRONES = [
+  [211.9, 157.7, 217.1, 166.8, 2.1], [203.2, 156, 208.7, 168.4, 2], [200.6, 160, 202.5, 164.7, 1.7], [217.5, 170.6, 217.1, 176.3, 1.4], [204.7, 166.8, 210.5, 176.6, 3.4],
+  [188.5, 156.9, 196.3, 167.8, 2.7], [179.1, 147, 185, 152, 1.9], [175.4, 147.2, 178.4, 151.1, 1.4], [232.9, 175, 234.5, 176.2, 1.4],
+];
+
+/** Cercanía al jirón más próximo: 1 en su eje, 0 fuera de él. */
+const jiron = (x: number, y: number) => Math.max(...JIRONES.map(([x0, y0, x1, y1, w]) => {
+  const [dx, dy] = [x1 - x0, y1 - y0];
+  const t = THREE.MathUtils.clamp(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy), 0, 1);
+  return 1 - suave(Math.hypot(x - x0 - dx * t, y - y0 - dy * t), w * 0.5, w * 1.6);
+}));
+
 function arteCola(c: Ctx, lado: Lado, { base }: Tono) {
   const alta: Px[] = [[129.4, 125.2], [160, 132.2], [195, 142], [208, 151], [197, 147.6], [160, 137.4], [140, 131.6]];
   poligono(c, alta, NEGRO);
@@ -328,9 +341,16 @@ function arteCola(c: Ctx, lado: Lado, { base }: Tono) {
   const baja: Px[] = [[152, 139.8], [190, 149.6], [203.6, 151.6], [217, 160.6], [239, 179], [211.6, 179], [201, 167.6], [188.6, 156]];
   poligono(c, baja, base);
   dentroDe(c, baja, () => {
-    // Ráfagas diagonales negras (y grises a la derecha); hacia atrás el negro se come el color
     const rafaga = { estira: 3, angulo: 0.95, res: RES };
-    descascarar(c, 67, [150, 138, 240, 181], '#aeb0ad', (x) => (lado === 1 ? 0.11 : 0.02) * suave(x, 184, 200) * (1 - suave(x, 220, 236)), { escama: 1.4, ...rafaga });
+    if (lado === -1) {
+      // Jirones grises y negros sobre el rojo; el negro se come el canto de arriba y la punta de atrás
+      const canto = (x: number, y: number) => 0.8 * (1 - suave(y - (x - 152) * 0.258, 139.6, 143.4)) * (1 - suave(x, 194, 206)) + 0.7 * (1 - suave(x, 158, 176));
+      descascarar(c, 67, [150, 138, 240, 181], GRIS, (x, y) => 0.05 + 0.45 * jiron(x, y), { escama: 1.6, ...rafaga, estira: 3.4 });
+      descascarar(c, 68, [150, 138, 240, 181], NEGRO, (x, y) => Math.max(0.06 + 0.36 * jiron(x, y), canto(x, y)), { escama: 1.4, ...rafaga });
+      return;
+    }
+    // Ráfagas diagonales negras y grises; hacia atrás el negro se come el color
+    descascarar(c, 67, [150, 138, 240, 181], '#aeb0ad', (x) => 0.11 * suave(x, 184, 200) * (1 - suave(x, 220, 236)), { escama: 1.4, ...rafaga });
     descascarar(c, 68, [150, 138, 240, 181], NEGRO, (x, y) => 0.84 * (1 - suave(x, 160, 195)) + 0.26 * (1 - suave(x, 206, 224)) + 0.25 * suave(y - (x - 190) * 0.75, 158, 166) * (1 - suave(x, 205, 214)), { escama: 1.3, ...rafaga });
   });
 }

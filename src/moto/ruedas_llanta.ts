@@ -93,7 +93,7 @@ export function crearRayos(g: THREE.Group, d: MedidasLlanta) {
   };
   // Inoxidable pulido: claro aun donde el entorno es oscuro, como en las fotos
   instanciar('rayos', rayos, new THREE.MeshStandardMaterial({ color: 0xf0f1f2, roughness: 0.22, metalness: 0.75 }));
-  instanciar('niples', niples, new THREE.MeshStandardMaterial({ color: 0xd6cba6, roughness: 0.34, metalness: 0.8 })); // laton niquelado
+  instanciar('niples', niples, new THREE.MeshStandardMaterial({ color: 0xb4b5b3, roughness: 0.32, metalness: 0.85 })); // niquelado
 }
 
 /** Ala mecanizada de la maza, como tramo del perfil: `s` = lado, recorrida de -z a +z. */

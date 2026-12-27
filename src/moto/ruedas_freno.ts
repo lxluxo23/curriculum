@@ -46,8 +46,9 @@ function eslabon(circulos: [number, number, number][]) {
 /**
  * Pista de acero rectificada: surcos concentricos en color y relieve, y brillo anisotropico (el reflejo
  * se estira en abanico, como en un disco real). `s` = cara exterior, para que el marcado se lea al derecho.
+ * `tinte` = acabado propio del disco sobre el acero.
  */
-function materialPista(R: number, s: number) {
+function materialPista(R: number, s: number, tinte: number) {
   const n = 1024;
   const surcos = (pintar: (r: () => number, q: number) => [string, number]) => (ctx: CanvasRenderingContext2D) => {
     const r = azar(71);
@@ -96,7 +97,7 @@ function materialPista(R: number, s: number) {
     ctx.putImageData(img, 0, 0);
   }, false);
   const material = new THREE.MeshPhysicalMaterial({
-    color: mapa ? 0xffffff : 0xb9b3aa, roughness: 0.36, metalness: 1, map: mapa, bumpMap: relieve, bumpScale: 0.35, anisotropy: 0.75, anisotropyMap: direccion,
+    color: tinte, roughness: 0.36, metalness: 1, map: mapa, bumpMap: relieve, bumpScale: 0.35, anisotropy: 0.75, anisotropyMap: direccion,
   });
   return { material, uv: (geo: THREE.BufferGeometry) => {
     const pos = geo.getAttribute('position');
@@ -120,12 +121,12 @@ function ovalo(a: number, q: number, largo: number, r: number, inclina: number) 
 
 /**
  * Disco en `z`. `s` = lado exterior; el portadisco va pegado por la cara interior. El delantero es
- * flotante, con seis botones; el trasero es un aro con borde de sierra sobre un plato negro.
+ * flotante, de acero oscuro con centro negro; el trasero, un aro zincado amarillo con borde de sierra sobre un plato negro.
  */
 export function crearDisco(g: THREE.Group, R: number, z: number, mat: Materiales, trasero = false) {
   const s = Math.sign(z);
   const zi = z - s * 0.0042;
-  const pista = materialPista(R, s);
+  const pista = materialPista(R, s, trasero ? 0xf0cf68 : 0x98999c);
   const forma = trasero ? formaTrasera(R) : formaDelantera(R);
   pieza(g, 'disco_freno', pista.uv(extruir(forma, z - 0.0021, z + 0.0021, 0.0005, 1)), pista.material);
   const [n, rPerno] = trasero ? [3, 0.0465] : [6, 0.0385];
@@ -150,24 +151,24 @@ export function crearDisco(g: THREE.Group, R: number, z: number, mat: Materiales
   }), trasero ? mat.zinc : mat.acero, trasero ? 0.0072 : 0.0052, 'allen');
 }
 
-const LOBULOS = 12;
+const LOBULOS = 24;
 const BRAZOS = 6;
 
 function formaDelantera(R: number) {
   const rBoton = R * 0.635;
   const orejas = (a: number) => THREE.MathUtils.smoothstep(Math.cos(a * BRAZOS), 0.72, 0.97);
-  const forma = new THREE.Shape(contorno(168, (a) => R - 0.0075 * (1 - Math.abs(Math.sin((a * LOBULOS) / 2))) ** 1.6));
+  const forma = new THREE.Shape(contorno(192, (a) => R - 0.0045 * (1 - Math.abs(Math.sin((a * LOBULOS) / 2))) ** 1.6));
   forma.holes.push(new THREE.Path(contorno(120, (a) => R * 0.705 - (R * 0.705 - rBoton + 0.007) * orejas(a)).reverse()));
   for (let i = 0; i < LOBULOS; i++) {
     const a0 = (i / LOBULOS) * TAU;
-    // Tres taladros en diagonal por lobulo y una ranura de limpieza entre lobulos
-    [[0.76, -0.02], [0.838, 0.09], [0.915, 0.2]].forEach(([k, da]) => forma.holes.push(agujero(Math.cos(a0 + da) * R * k, Math.sin(a0 + da) * R * k, R * 0.029)));
-    forma.holes.push(ovalo(a0 + 0.335, R * 0.855, R * 0.05, R * 0.022, 0.75));
+    // Un taladro en cada lóbulo y, más adentro, otro cada dos
+    const taladros = i % 2 ? [[0.915, 0.13]] : [[0.915, 0.13], [0.79, 0.2]];
+    taladros.forEach(([k, da]) => forma.holes.push(agujero(Math.cos(a0 + da) * R * k, Math.sin(a0 + da) * R * k, R * 0.027)));
   }
   return forma;
 }
 
-/** Aro angosto: dientes de subida larga y caida corta, con dos filas de ranuras oblicuas. */
+/** Aro angosto: dientes de subida larga y caida corta, con dos filas de agujeros ovalados casi tangentes. */
 function formaTrasera(R: number) {
   const DIENTES = 16;
   const forma = new THREE.Shape(contorno(DIENTES * 14, (a) => {
@@ -177,7 +178,7 @@ function formaTrasera(R: number) {
   forma.holes.push(new THREE.Path(contorno(96, () => R * 0.7).reverse()));
   for (let i = 0; i < DIENTES; i++) {
     const a = (i / DIENTES) * TAU;
-    forma.holes.push(ovalo(a, R * 0.775, 0.0034, 0.0031, 0.6), ovalo(a + 0.17, R * 0.875, 0.0034, 0.0031, 0.6));
+    forma.holes.push(ovalo(a, R * 0.8, 0.003, 0.0034, 1.2), ovalo(a + 0.18, R * 0.865, 0.003, 0.0034, 1.2));
   }
   return forma;
 }
@@ -186,11 +187,11 @@ function formaTrasera(R: number) {
 function crearPortadiscoFlotante(g: THREE.Group, R: number, z: number, zi: number, s: number, mat: Materiales) {
   const rBoton = R * 0.635;
   const giros = Array.from({ length: BRAZOS }, (_, i) => (i / BRAZOS) * TAU);
-  const portada = new THREE.Shape(contorno(144, (a) => 0.0505 + (rBoton + 0.0055 - 0.0505) * THREE.MathUtils.smoothstep(Math.cos(a * BRAZOS), 0.35, 0.86)));
+  const portada = new THREE.Shape(contorno(144, (a) => 0.057 + (rBoton + 0.0055 - 0.057) * THREE.MathUtils.smoothstep(Math.cos(a * BRAZOS), 0.05, 0.75)));
   portada.holes.push(new THREE.Path(contorno(40, () => 0.0275).reverse()), ...giros.map((a) => agujero(Math.cos(a) * 0.0545, Math.sin(a) * 0.0545, 0.0042, 12)));
-  pieza(g, 'portadisco', extruir(portada, zi - 0.0023, zi + 0.0023, 0.0007, 1), mat.aluminio);
+  pieza(g, 'portadisco', extruir(portada, zi - 0.0023, zi + 0.0023, 0.0007, 1), mat.chasis);
   const boton = torno([[0, -0.0054], [0.0062, -0.0054], [0.0062, 0.0028], [0.005, 0.0036], [0.0035, 0.0036], [0.0028, 0.0022], [0, 0.0022]], 18).rotateY(s < 0 ? Math.PI : 0);
-  const botones = new THREE.InstancedMesh(boton, mat.plata, BRAZOS);
+  const botones = new THREE.InstancedMesh(boton, mat.gris, BRAZOS);
   botones.name = 'botones_disco';
   botones.castShadow = true;
   giros.forEach((a, i) => botones.setMatrixAt(i, new THREE.Matrix4().makeTranslation(Math.cos(a) * rBoton, Math.sin(a) * rBoton, z)));

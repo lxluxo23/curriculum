@@ -65,7 +65,7 @@ export function crearTapaDerecha(g: THREE.Group, mat: MaterialesMotor, tor: Torn
   tor.poner(g, FIJACIONES.map(([x, y]) => ({ pos: pt(x, y, 0.0968), normal: EJE_Z })), mat.acero, 0.0056);
   // Canto mecanizado que remarca el corte de la cara
   pieza(g, 'tapa_embrague_filete', manguera(CORTE.filter((_, i) => i % 3 === 0 && i > 0 && i < 15).map((p) => V(p.x + 0.0006, p.y, 0.1238)), 0.0009, 6), mat.aluminio);
-  fundir(g, 'mirilla_aceite', mat.satin, [giro([[0.0085, 0.109], [0.0142, 0.109], [0.0142, 0.1122], [0.0134, 0.113], [0.0095, 0.113], [0.0085, 0.1118], [0.0085, 0.109]], MIRILLA, EJE_Z, 32)]);
+  fundir(g, 'mirilla_aceite', mat.motor, [giro([[0.0085, 0.109], [0.0142, 0.109], [0.0142, 0.1122], [0.0134, 0.113], [0.0095, 0.113], [0.0085, 0.1118], [0.0085, 0.109]], MIRILLA, EJE_Z, 32)]);
   tor.poner(g, [{ pos: MIRILLA.clone().setZ(0.1128), normal: EJE_Z }], mat.acero, 0.0062, 'allen');
 
   const letras = lienzo(1024, 200, (c, w, h) => {

@@ -1,11 +1,11 @@
-/** Cola: colín, luz roja ancha, guardabarros con lengua portapatente, reflectantes e intermitentes. */
+/** Cola: colín, luz roja hexagonal, guardabarros con lengua portapatente, reflectantes e intermitentes. */
 import * as THREE from 'three';
-import { ESCALA, ambosLados, barra, cajaRedonda, loftSuave, pernos, pieza, pt, tubo, uvCaja } from './base';
+import { ESCALA, ambosLados, barra, cajaRedonda, loft, loftSuave, pernos, pieza, pt, tubo, uvCaja } from './base';
 import type { Perno, Px } from './base';
 import { paraLado, rejilla, tabla } from './carroceria_piel';
 import { unir } from './chasis_util';
 import type { Materiales } from './materiales';
-import { azar, lienzo, materialRombos } from './texturas';
+import { lienzo, materialRombos } from './texturas';
 
 /** Superelipse unitaria: rectángulo de esquinas muy redondas. */
 const superelipse = (a: number, n: number): Px => {
@@ -21,53 +21,52 @@ function crearColin(g: THREE.Object3D, mat: Materiales) {
   const perfil: Px[] = [[0, -0.02], [0.3, 0], [0.55, 0.03], [0.76, 0.1], [0.9, 0.2], [0.98, 0.34], [1, 0.42], [0.965, 0.5], [0.9, 0.68], [0.8, 0.86], [0.66, 0.97], [0.45, 1], [0.2, 1], [0, 1]];
   const m = perfil.length - 1;
   const nu = 26;
-  const cuerpo = rejilla(nu, m * 2, (i, j) => {
-    const [xa, ya, xb, yb, w] = est(i / nu);
+  // Marco de la luz: el extremo se cierra hacia el lente [escala, cuánto sale en px]
+  const marco: Px[] = [[0.985, 0.4], [0.955, 0.8], [0.9, 1], [0.7, 1], [0.45, 1]];
+  const cuerpo = rejilla(nu + marco.length, m * 2, (i, j) => {
+    const u = Math.min(1, i / nu);
+    const [xa, ya, xb, yb, w] = est(u);
+    const [f, sale] = i > nu ? marco[i - nu - 1] : [1, 0];
     const s = j <= m ? 1 : -1;
-    const [kz, ky] = perfil[j <= m ? j : 2 * m - j];
+    const [z, y] = perfil[j <= m ? j : 2 * m - j];
+    const [kz, ky] = [z * f, 0.5 + (y - 0.5) * f];
     // El extremo se curva hacia adelante en los costados, como el lente
-    const curva = (i / nu) ** 3 * 3.6 * kz * kz;
-    return pt(xa + (xb - xa) * ky + curva, ya + (yb - ya) * ky, s * w * kz);
+    const curva = u ** 3 * 3.6 * kz * kz;
+    // El borde alto cae hacia los lados siguiendo el techo del lente
+    const techo = u ** 8 * 3.4 * kz * (1 - ky);
+    return pt(xa + (xb - xa) * ky + curva - sale, ya + (yb - ya) * ky + sale * 0.5 + techo, s * w * kz);
   });
   pieza(g, 'cola', cuerpo, mat.negroMate);
 }
 
 // ───────────────────────────────────────────────────────────── Luz trasera ──
 
-const [ANCHO_LUZ, ALTO_LUZ] = [0.19, 0.076];
+const [ANCHO_LUZ, ALTO_LUZ] = [0.132, 0.07];
 
-/** Lente rojo profundo con prismas horizontales y dos reflectores internos. */
+/** Lente rojo profundo: arriba liso y oscuro, abajo una fila de celdas LED apagadas. */
 function materialLuz() {
-  const mapa = lienzo(1024, 400, (c, w, h) => {
-    c.fillStyle = '#8c040b';
+  const mapa = lienzo(1024, 544, (c, w, h) => {
+    const fondo = c.createLinearGradient(0, 0, 0, h);
+    [[0, '#a3121a'], [0.22, '#7c070d'], [0.5, '#5e0409'], [0.54, '#8e0a10'], [1, '#a80c13']].forEach(([p, q]) => fondo.addColorStop(p as number, q as string));
+    c.fillStyle = fondo;
     c.fillRect(0, 0, w, h);
-    // Reflectores internos: bloques facetados que siguen la curva del lente
-    const r = azar(31);
-    for (let f = 0; f < 9; f++) for (let x = 0; x < w;) {
-      const [l, y] = [50 + r() * 60, 30 + f * 40 + 30 * Math.sin((x / w) * Math.PI)];
-      c.fillStyle = ['#a80910', '#98060d', '#b9131b', '#8a040a', '#a00810'][Math.floor(r() * 5)];
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(x + l, y + 4);
-      c.lineTo(x + l - 9, y + 24);
-      c.lineTo(x - 9, y + 20);
-      c.fill();
-      x += l + 3;
-    }
-    for (let y = 0; y < h; y += 11) {
-      c.fillStyle = 'rgba(60,0,3,.32)';
-      c.fillRect(0, y, w, 3);
-      c.fillStyle = 'rgba(255,120,105,.22)';
-      c.fillRect(0, y + 4, w, 2);
-    }
-    // Brillo de los dos focos, apagados
-    for (const x of [0.33, 0.67]) {
-      const d = c.createRadialGradient(w * x, h * 0.47, 4, w * x, h * 0.47, 130);
-      d.addColorStop(0, 'rgba(255,120,95,.6)');
-      d.addColorStop(1, 'rgba(200,10,15,0)');
+    // Fila de celdas: estrías finas y una columna encendida por LED
+    const [y0, y1] = [h * 0.56, h * 0.93];
+    for (let i = 0; i < 7; i++) {
+      const x = w * (0.07 + i * 0.1245);
+      c.fillStyle = '#7d060c';
+      c.fillRect(x, y0, w * 0.113, y1 - y0);
+      const d = c.createLinearGradient(x, 0, x + w * 0.113, 0);
+      d.addColorStop(0.2, 'rgba(255,60,45,0)');
+      d.addColorStop(0.5, 'rgba(255,75,58,.85)');
+      d.addColorStop(0.8, 'rgba(255,60,45,0)');
       c.fillStyle = d;
-      c.fillRect(0, 0, w, h);
+      c.fillRect(x, y0, w * 0.113, y1 - y0);
     }
+    c.fillStyle = 'rgba(70,0,4,.5)';
+    for (let y = y0; y < y1; y += 15) c.fillRect(0, y, w, 5);
+    c.fillStyle = 'rgba(255,95,80,.6)';
+    c.fillRect(0, h * 0.53, w, 5);
   });
   return new THREE.MeshPhysicalMaterial({
     color: mapa ? 0xffffff : 0xb00a12, map: mapa, emissive: 0xffffff, emissiveMap: mapa, emissiveIntensity: mapa ? 0.16 : 0, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03,
@@ -79,21 +78,22 @@ function crearLuz(g: THREE.Object3D, mat: Materiales) {
   const [arriba, abajo] = [pt(106.6, 116), pt(116.4, 135.2)];
   const luz = new THREE.Group();
   luz.name = 'luz_trasera_led';
-  luz.position.copy(arriba).lerp(abajo, 0.44);
+  luz.position.copy(arriba).lerp(abajo, 0.41);
   const y = arriba.clone().sub(abajo).normalize();
   const x = new THREE.Vector3(-y.y, y.x, 0);
   luz.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)));
+  luz.position.addScaledVector(x, 0.007);
   g.add(luz);
-  // Hoja ancha: borde alto recto que cae a las puntas laterales y vientre en V suave [z, y] en mm
-  const media: Px[] = [[0, 31], [28, 31], [52, 28], [75, 17.5], [96, 3], [84, -9], [60, -21], [31, -29.5], [0, -32]];
+  // Hexágono: vértice alto centrado, lados que caen abriéndose y base casi recta [z, y] en mm
+  const media: Px[] = [[0, 34], [9, 32.5], [44, 21.5], [51, 18], [54.5, 12], [62, -18], [62.5, -24], [57, -28.5], [30, -31.5], [0, -32]];
   const vuelta = [...media, ...media.slice(1, -1).reverse().map(([z, v]): Px => [-z, v])].map(([z, v]) => new THREE.Vector3(z / 1000, v / 1000, 0));
-  const N = 64;
+  const N = 72;
   const borde = new THREE.CatmullRomCurve3(vuelta, true, 'catmullrom', 0.35).getPoints(N).slice(0, N);
   const cuerpo = (nombre: string, anillos: [k: number, sale: number][], m: THREE.Material) => {
     // k > 0 encoge en proporción; k < 0 crece esa cantidad de mm hacia afuera
     const punto = (j: number, k: number) => {
       const q = borde[j % N];
-      const f = k > 0 ? new THREE.Vector2(k, k) : new THREE.Vector2(1 - k / 95, 1 - k / 33);
+      const f = k > 0 ? new THREE.Vector2(k, k) : new THREE.Vector2(1 - k / 62, 1 - k / 33);
       return { z: q.x * f.x, v: q.y * f.y };
     };
     return pieza(luz, nombre, rejilla(anillos.length - 1, N, (i, j) => {
@@ -101,7 +101,7 @@ function crearLuz(g: THREE.Object3D, mat: Materiales) {
       return new THREE.Vector3(anillos[i][1] / 1000 - 2.05 * z * z, v, z);
     }, undefined, (i, j) => { const { z, v } = punto(j, anillos[i][0]); return [0.5 + z / ANCHO_LUZ, 0.5 + v / ALTO_LUZ]; }), m);
   };
-  cuerpo('luz_bisel', [[0.97, -16], [-2.4, -12], [-2.6, 1], [-1.6, 3.4], [-0.2, 3.2], [0.985, 0]], mat.negroBrillo);
+  cuerpo('luz_bisel', [[0.97, -20], [-2.4, -16], [-2.6, 1], [-1.6, 3.4], [-0.2, 3.2], [0.985, 0]], mat.negroBrillo);
   cuerpo('luz_trasera', [[0.95, -4], [0.985, 1.6], [0.975, 4.6], [0.93, 7.6], [0.8, 11], [0.55, 13.6], [0.28, 14.6], [0.04, 14.8]], materialLuz());
 }
 
@@ -109,8 +109,11 @@ function crearLuz(g: THREE.Object3D, mat: Materiales) {
 
 /** Eje del portapatente en la foto: cara exterior [px, py], fondo hacia la rueda y semiancho en metros. */
 const LENGUA: [px: number, py: number, fondo: number, ancho: number][] = [
-  [117.5, 126, 0.06, 0.084], [112, 133.5, 0.068, 0.083], [104.6, 142.6, 0.064, 0.077], [97.4, 152.4, 0.05, 0.067], [92, 162, 0.036, 0.06], [87.6, 171.5, 0.028, 0.0575], [83.4, 181, 0.022, 0.0555], [79.4, 191, 0.017, 0.054], [76.4, 199, 0.012, 0.0525], [74.8, 204, 0.007, 0.036], [74.4, 205.4, 0.005, 0.029],
+  [117.5, 126, 0.06, 0.084], [112, 133.5, 0.068, 0.083], [104.6, 142.6, 0.064, 0.077], [97.4, 152.4, 0.05, 0.067], [92, 162, 0.036, 0.06], [87.6, 171.5, 0.028, 0.0575], [83.4, 181, 0.022, 0.056], [79.4, 191, 0.017, 0.049], [76.9, 197.6, 0.012, 0.0435], [75.7, 201, 0.009, 0.0335], [74.7, 204.2, 0.006, 0.0195], [74.1, 206.2, 0.005, 0.0085],
 ];
+
+/** Quiebre de la cara de la lengua por estación: [posición relativa al semiancho, alto del hombro en metros]. */
+const QUIEBRE: Px[] = [[0.68, 0.002], [0.67, 0.005], [0.65, 0.007], [0.52, 0.007], [0.42, 0.005], [0.4, 0.003], [0.4, 0.0025], [0.4, 0.0025], [0.4, 0.0022], [0.4, 0.002], [0.4, 0.001], [0.4, 0]];
 
 const ladoLengua = (i: number) => {
   const [a, b] = [LENGUA[Math.max(0, i - 1)], LENGUA[Math.min(LENGUA.length - 1, i + 1)]];
@@ -140,12 +143,13 @@ function crearGuardabarros(g: THREE.Object3D, mat: Materiales) {
   pieza(g, 'guardabarros_soporte', barra(pt(200, 161), pt(200, 146), 0.009), mat.negroMate);
   pieza(g, 'guardabarros_soporte', barra(pt(150, 144), pt(150, 131), 0.009), mat.negroMate);
 
-  // Lengua: canal abierto hacia la rueda, cara central plana y hombros achaflanados
+  // Lengua: canal abierto hacia la rueda, cara central hundida que se angosta en diagonal entre dos hombros facetados
   const anillos = LENGUA.map(([px, py, fondo, w], i) => {
     const { n: afuera } = ladoLengua(i);
     const c = pt(px, py);
     const e = Math.min(0.0045, fondo * 0.4);
-    const media: Px[] = [[0, 0.0012], [w * 0.36, 0.0012], [w * 0.4, 0], [w * 0.8, -0.0005], [w, -Math.min(0.011, fondo * 0.45)], [w + 0.002, -fondo], [w - 0.0035, -fondo], [w - 0.006, -Math.min(0.0125, fondo * 0.6) - e], [0, -e]];
+    const [q, alza] = QUIEBRE[i];
+    const media: Px[] = [[0, 0], [w * q, 0], [w * (q + 0.09), alza], [w * 0.87, alza * 0.6 - 0.0005], [w, -Math.min(0.011, fondo * 0.45)], [w + 0.002, -fondo], [w - 0.0035, -fondo], [w - 0.006, -Math.min(0.0125, fondo * 0.6) - e], [0, -e]];
     return [...media, ...media.slice(1, -1).reverse().map(([z, h]): Px => [-z, h])].map(([z, h]) => c.clone().addScaledVector(afuera, h).setZ(z));
   });
   const partes: THREE.BufferGeometry[] = [loftSuave(anillos, 3, 1, 0.42)];
@@ -262,14 +266,14 @@ function crearPortapatente(g: THREE.Object3D, mat: Materiales) {
     partes.push(tubo([new THREE.Vector3(X - 0.024, yB, s * 0.108), enMarco(pt(97, 171, s * 0.142)), enMarco(pt(111, 174.5, s * 0.188)), enMarco(ojo.clone().add(new THREE.Vector3(-0.0135, 0.001, -s * 0.008)))], 0.0062, 10, 6));
     tuercas.push({ pos: enMarco(ojo.clone().add(new THREE.Vector3(-0.0195, 0, 0))), normal: fuera.clone().sub(dentro) });
   });
-  // Capucha redonda de la luz de patente, asomada sobre el borde alto
-  partes.push(new THREE.CapsuleGeometry(0.0185, 0.016, 6, 20).rotateX(Math.PI / 2).scale(0.9, 0.72, 1).translate(X - 0.0005, H / 2 + 0.0035, 0));
-  partes.push(cajaRedonda(0.026, 0.026, 0.05, 0.006, 2).translate(X - 0.014, H / 2 + 0.008, 0));
+  // Cajita trapezoidal de la luz de patente, montada sobre el borde alto
+  const cajita: Px[] = [[-21, 19], [21, 19], [27, 13], [24, -13], [13, -20], [-13, -20], [-24, -13], [-27, 13]];
+  partes.push(loft(([[-0.013, 1], [0.008, 1], [0.0125, 0.95], [0.0145, 0.84]] as Px[]).map(([x, k]) => cajita.map(([z, y]) => new THREE.Vector3(X + x, H / 2 + 0.0155 + (y * k) / 1000, (z * k) / 1000))), 0.4));
   pieza(p, 'patente_soporte', unir(partes), mat.negroMate);
   pieza(p, 'reflectante_redondo', unir(rojos), new THREE.MeshPhysicalMaterial({ color: 0xb50d15, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06 }));
   pernos(p, 'patente_pernos_soporte', tuercas, mat.acero, 0.0072);
   pernos(p, 'patente_pernos', [1, -1].map((s) => ({ pos: new THREE.Vector3(X + 0.002, H * 0.36, s * W * 0.41), normal: atras })), mat.acero, 0.0034, 'allen');
-  pieza(p, 'patente_luz_lente', cajaRedonda(0.01, 0.003, 0.03, 0.0012, 1).translate(X + 0.006, H / 2 - 0.0085, 0), mat.faro);
+  pieza(p, 'patente_luz_lente', cajaRedonda(0.01, 0.003, 0.022, 0.0012, 1).translate(X + 0.007, H / 2 - 0.0055, 0), mat.faro);
 }
 
 /** Intermitentes en forma de hoja: carcasa negra, lente transparente facetado y brazo sobre un taco cuadrado. */

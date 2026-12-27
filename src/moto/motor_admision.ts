@@ -7,8 +7,8 @@ import { delCilindro } from './motor_cilindro';
 
 export function crearAdmision(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
   const puerto = delCilindro(-0.0785, 0.145, 0);
-  const boca = pt(301.5, 184.6);
-  const cola = pt(291.5, 187);
+  const boca = pt(301.5, 183.2);
+  const cola = pt(291.5, 185.6);
   const filtro = pt(284, 188.5);
   const eje = boca.clone().sub(cola).normalize();
   const enCarb = (x: number, y: number, z: number) => cola.clone().lerp(boca, 0.5).add(V(x, y, z));
@@ -26,7 +26,7 @@ export function crearAdmision(g: THREE.Group, mat: MaterialesMotor, tor: Tornill
     giro(fuelle, cola, df, 32),
   ]);
   const enCola = (t: number) => cola.clone().addScaledVector(df.clone().normalize(), t);
-  fundir(g, 'abrazaderas_admision', mat.acero, [
+  fundir(g, 'abrazaderas_admision', mat.partida, [
     ...[boca.clone().addScaledVector(eje, -0.0035), enCola(0.001)].flatMap((p) => [
       giro([[0.021, -0.003], [0.0246, -0.003], [0.0246, 0.003], [0.021, 0.003], [0.021, -0.003]], p, eje, 32),
       vastago(p.clone().add(V(0, 0.02, 0.0165)), p.clone().add(V(0, 0.006, 0.0265)), 0.0032, 10),
@@ -34,7 +34,7 @@ export function crearAdmision(g: THREE.Group, mat: MaterialesMotor, tor: Tornill
   ]);
 
   // Carburador: cuerpo, tubo de la corredera, cuba y mandos
-  fundir(g, 'carburador', mat.aluminio, [
+  fundir(g, 'carburador', mat.zamak, [
     giro([[0, 0], [0.0205, 0], [0.0205, 0.008], [0.0175, 0.01], [0.0175, cola.distanceTo(boca) - 0.01], [0.0205, cola.distanceTo(boca) - 0.008], [0.0205, cola.distanceTo(boca)], [0, cola.distanceTo(boca)]], cola, eje, 32),
     cajaRedonda(0.034, 0.04, 0.046, 0.007, 3).translate(...enCarb(0, 0, 0).toArray()),
     giro([[0, 0], [0.0165, 0], [0.0165, 0.034], [0.0185, 0.036], [0.0185, 0.042], [0, 0.042]], enCarb(0.001, 0.01, 0), EJE_Y, 28),
@@ -42,16 +42,15 @@ export function crearAdmision(g: THREE.Group, mat: MaterialesMotor, tor: Tornill
     vastago(enCarb(0.004, 0.006, 0.018), enCarb(0.004, 0.006, 0.0335), 0.0095, 20),
     vastago(enCarb(-0.012, 0.012, 0.015), enCarb(-0.012, 0.012, 0.031), 0.0062, 16),
     vastago(enCarb(0.002, 0.004, -0.018), enCarb(0.002, 0.004, -0.032), 0.0125, 22),
-  ]);
-  fundir(g, 'carburador_cuba', mat.gris, [
-    cajaRedonda(0.04, 0.028, 0.047, 0.0085, 3).translate(...enCarb(0, -0.0365, 0).toArray()),
-    vastago(enCarb(0, -0.047, 0), enCarb(0, -0.0565, 0), 0.0095, 20),
+    // Cuba
+    cajaRedonda(0.038, 0.022, 0.045, 0.0085, 3).translate(...enCarb(0, -0.0335, 0).toArray()),
+    vastago(enCarb(0, -0.041, 0), enCarb(0, -0.048, 0), 0.0095, 20),
   ]);
   fundir(g, 'carburador_laton', mat.zinc, [
     vastago(enCarb(0.004, 0.006, 0.033), enCarb(0.004, 0.006, 0.0385), 0.0042, 6),
     vastago(enCarb(-0.012, 0.012, 0.03), enCarb(-0.012, 0.012, 0.0405), 0.0034, 12),
-    vastago(enCarb(0, -0.0555, 0), enCarb(0, -0.0615, 0), 0.0058, 6),
-    vastago(enCarb(-0.006, -0.0445, 0.022), enCarb(-0.006, -0.0445, 0.0315), 0.0036, 10),
+    vastago(enCarb(0, -0.047, 0), enCarb(0, -0.051, 0), 0.0058, 6),
+    vastago(enCarb(-0.006, -0.037, 0.021), enCarb(-0.006, -0.037, 0.0315), 0.0036, 10),
     vastago(enCarb(-0.004, 0.009, -0.018), enCarb(-0.022, 0.0145, -0.026), 0.0042, 12),
     // Palanca del cebador
     vastago(enCarb(-0.014, 0.004, 0.02), enCarb(-0.014, 0.004, 0.0305), 0.0042, 12),
@@ -70,7 +69,7 @@ export function crearAdmision(g: THREE.Group, mat: MaterialesMotor, tor: Tornill
     // Bencina desde el estanque
     manguera([enCarb(-0.021, 0.0142, -0.0256), pt(289, 178, -0.036), pt(292, 167, -0.044), pt(299, 158, -0.05), pt(303, 152, -0.05)], 0.0042),
     // Rebalse de la cuba, baja por detras del carter
-    manguera([enCarb(-0.006, -0.0445, 0.029), pt(291, 200, 0.044), pt(288, 208, 0.05), pt(279.5, 215, 0.05), pt(272.5, 223, 0.052), pt(270.8, 229, 0.052)], 0.003),
+    manguera([enCarb(-0.006, -0.037, 0.029), pt(291, 200, 0.044), pt(288, 208, 0.05), pt(279.5, 215, 0.05), pt(272.5, 223, 0.052), pt(270.8, 229, 0.052)], 0.003),
     // Respiradero del carter a la caja de filtro
     manguera([pt(289, 214, -0.012), pt(288.5, 208.5, -0.012), pt(285, 204, -0.014), pt(280, 202, -0.02)], 0.0068, 12),
   ]);

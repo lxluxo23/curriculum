@@ -117,24 +117,23 @@ function crearArranque(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
   tor.poner(g, [{ pos: V(eje.x + 0.0125, eje.y - 0.0135, cara - 0.013), normal: V(0, -1, 0) }], mat.zinc, 0.0048);
 }
 
-/** Palanca de cambios: brazo negro recto que baja hacia adelante, con espiga plegable de acero. */
+/** Palanca de cambios: pletina negra que baja hacia adelante, se quiebra y termina en un taco de goma estriada. */
 function crearPalancaCambios(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
   const eje = pt(295.4, 248, 0);
-  const punta = pt(319.5, 266.5, 0);
-  const dir = punta.clone().sub(eje).normalize();
-  const n = V(-dir.y, dir.x, 0);
-  const lado = (t: number, h: number): V2 => { const p = eje.clone().lerp(punta, t).addScaledVector(n, h); return [p.x, p.y]; };
+  const punta = pt(320.4, 266.4, 0);
+  const contorno: Px[] = [[293.4, 249.4], [297.8, 246], [303.4, 252.4], [310, 259.4], [313.4, 261.6], [321, 263.9], [322.6, 266.6], [320.6, 268.8], [311.6, 265], [307, 262], [300.4, 255.4]];
   fundir(g, 'pedal_cambio', mat.forja, [
     giro([[0, 0.126], [0.0132, 0.126], [0.0142, 0.127], [0.0142, 0.1475], [0.0132, 0.1485], [0, 0.1485]], eje, V(0, 0, -1), 26),
-    relieve(forma([lado(-0.02, -0.008), lado(0.5, -0.0062), lado(0.98, -0.0095), lado(1.09, -0.004), lado(1.09, 0.006), lado(0.98, 0.0095), lado(0.5, 0.0092), lado(-0.02, 0.0105)], 0.006) as THREE.Shape, -0.1385, -0.1475, { bisel: 0.0022, segmentos: 2 }),
+    relieve(forma(aMetros(contorno), [0.006, 0.006, 0.02, 0.02, 0.014, 0.008, 0.008, 0.008, 0.014, 0.02, 0.02]) as THREE.Shape, -0.1385, -0.1475, { bisel: 0.0022, segmentos: 2 }),
     cajaRedonda(0.018, 0.02, 0.016, 0.002).translate(eje.x - 0.011, eje.y + 0.008, -0.1385),
+    // Nudillo del taco plegable y su pasador
+    cajaRedonda(0.0165, 0.018, 0.017, 0.003).translate(punta.x, punta.y, -0.1535),
+    vastago(punta.clone().add(V(0, -0.0105, -0.1545)), punta.clone().add(V(0, 0.0108, -0.1545)), 0.0048, 14),
   ]);
-  fundir(g, 'pedal_cambio_eje', mat.acero, [vastago(eje.clone().setZ(-0.1), eje.clone().setZ(-0.151), 0.0078, 18)]);
-  // Espiga plegable: pasador, cuello y tubo moleteado
-  const p = punta.clone();
-  const estrias: V2[] = [[0, 0.1425], [0.0072, 0.1425], [0.0072, 0.1565], [0.0092, 0.158]];
-  for (let i = 0; i < 6; i++) estrias.push([0.0098, 0.1595 + i * 0.006], [0.0098, 0.1635 + i * 0.006], [0.0088, 0.1642 + i * 0.006]);
-  estrias.push([0.0094, 0.1965], [0.006, 0.1965], [0.0055, 0.19], [0, 0.19]);
-  pieza(g, 'pedal_cambio_taco', giro(estrias, p, V(0, 0, -1), 20), mat.zinc);
+  fundir(g, 'pedal_cambio_eje', mat.partida, [vastago(eje.clone().setZ(-0.1), eje.clone().setZ(-0.151), 0.0078, 18)]);
+  const estrias: V2[] = [[0, 0.16], [0.0084, 0.16]];
+  for (let i = 0; i < 6; i++) estrias.push([0.0104, 0.1628 + i * 0.0058], [0.0104, 0.166 + i * 0.0058], [0.0086, 0.1668 + i * 0.0058], [0.0086, 0.168 + i * 0.0058]);
+  estrias.push([0.0106, 0.1985], [0.0106, 0.2025], [0.0094, 0.204], [0, 0.204]);
+  pieza(g, 'pedal_cambio_taco', giro(estrias, punta, V(0, 0, -1), 20), mat.goma);
   tor.poner(g, [{ pos: V(eje.x - 0.0125, eje.y + 0.0195, -0.1385), normal: V(0, 1, 0) }], mat.zinc, 0.0045);
 }

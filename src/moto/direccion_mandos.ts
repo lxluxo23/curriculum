@@ -1,10 +1,10 @@
-/** Manubrio y mandos: punos, pinas de luces, bomba de freno, soporte de embrague y manillas. */
+/** Manubrio y mandos: punos, pinas de luces, bomba de freno, soporte de embrague, manillas y soporte de celular. */
 import * as THREE from 'three';
 import { ambosLados, cajaRedonda, pernos, pieza, tubo } from './base';
 import type { Lado, Perno, Px } from './base';
 import type { Materiales } from './materiales';
 import { lienzo } from './texturas';
-import { TRAZO_BAR, barrido, dPuno, enBar, enPuno, fundir, materialSatinado, pPuno, revolucion } from './direccion_comun';
+import { TRAZO_BAR, V, barrido, dPuno, enBar, enPuno, fundir, materialSatinado, pPuno, revolucion } from './direccion_comun';
 
 /** Revolucion en torno al manubrio: perfil [radio, z hacia afuera] entre z0 y z1 del lado derecho. */
 const anillo = (s: Lado, z: number, perfil: Px[], caras = 18) => {
@@ -170,6 +170,41 @@ function crearReguladorEmbrague(g: THREE.Group, mat: Materiales) {
   pieza(g, 'embrague_regulador', enPuno(revolucion(perfil, 18).rotateX(Math.PI / 2).translate(0.029, 0.0015, 0), -1, 0.209), mat.goma);
 }
 
+/** Soporte de celular: placa con dos mordazas y perilla, tomado del manubrio con abrazadera y brazo. */
+function crearSoporteCelular(g: THREE.Group, mat: Materiales, tornillos: Perno[]) {
+  // Marco paralelo a la cara del tablero: x derecha, y arriba, z hacia el piloto
+  const [B, N] = [V(Math.sin(0.95), Math.cos(0.95), 0), V(-Math.cos(0.95), Math.sin(0.95), 0)];
+  const marco = new THREE.Matrix4().makeBasis(V(0, 0, 1), B, N).setPosition(0.337, 1.166, 0.124);
+  const caja = (x: number, y: number, z: number, px: number, py: number, pz: number, r = 0.002) => cajaRedonda(x, y, z, r, 1).translate(px, py, pz).applyMatrix4(marco);
+  pieza(g, 'celular_placa', caja(0.047, 0.066, 0.007, 0, 0, 0, 0.0034), mat.negroMate);
+  pieza(g, 'celular_mordazas', fundir([-1, 1].flatMap((s) => [
+    // Pared con labio que abraza el teléfono, pestaña al pie y corredera tras la placa
+    caja(0.0045, 0.086, 0.021, s * 0.0375, 0.001, 0.0045),
+    caja(0.0075, 0.07, 0.004, s * 0.0345, -0.007, 0.0135, 0.0018),
+    caja(0.0125, 0.006, 0.0175, s * 0.0325, -0.039, 0.0045),
+    caja(0.034, 0.011, 0.0045, s * 0.0225, s * 0.013, -0.0052, 0.0015),
+  ])), mat.negroMate);
+  const perilla: Px[] = [[0, 0], [0.0045, 0], [0.0045, 0.005], [0.0095, 0.006], [0.0105, 0.007], [0.0105, 0.0145], [0.0095, 0.0158], [0, 0.0158]];
+  pieza(g, 'celular_perilla', revolucion(perilla, 10, 0.4).rotateZ(-Math.PI / 2).translate(0.039, 0.013, 0.001).applyMatrix4(marco), mat.goma);
+
+  const eje = TRAZO_BAR[1].clone().sub(TRAZO_BAR[0]).normalize();
+  const c = TRAZO_BAR[0].clone().lerp(TRAZO_BAR[1], 0.72);
+  const enAro = (geo: THREE.BufferGeometry) => {
+    const frente = V(eje.z, 0, -eje.x).normalize();
+    return geo.applyMatrix4(new THREE.Matrix4().makeBasis(frente, eje.clone().cross(frente), eje).setPosition(enBar(c.x, c.y, c.z)));
+  };
+  const nudo = V(-0.012, -0.021, -0.012).applyMatrix4(marco);
+  const base = enBar(c.x + 0.001, c.y + 0.0135, c.z); // hundida en el aro
+  pieza(g, 'celular_brazo', fundir([
+    enAro(revolucion([[0.0118, -0.008], [0.0172, -0.008], [0.018, -0.007], [0.018, 0.007], [0.0172, 0.008], [0.0118, 0.008]], 22).rotateX(Math.PI / 2)),
+    enAro(cajaRedonda(0.014, 0.014, 0.016, 0.0025, 1).translate(-0.0205, -0.002, 0)),
+    barrido([base, base.clone().lerp(nudo, 0.45).add(V(-0.006, 0.006, 0)), nudo], [[0.0085, 0.0065], [0.0075, 0.0055], [0.0095, 0.006]], 10, 4),
+    revolucion([[0, -0.006], [0.012, -0.006], [0.014, -0.004], [0.014, 0.009], [0, 0.009]], 20).rotateX(Math.PI / 2).translate(-0.012, -0.021, -0.011).applyMatrix4(marco),
+  ]), mat.negroMate);
+  const perno = new THREE.BufferGeometry().setFromPoints([V(-0.0215, 0.0052, 0)]);
+  tornillos.push({ pos: new THREE.Vector3().fromBufferAttribute(enAro(perno).getAttribute('position'), 0), normal: V(0, 1, 0) });
+}
+
 export function crearMandos(g: THREE.Group, mat: Materiales) {
   const lado = (s: Lado) => TRAZO_BAR.map((p) => enBar(p.x, p.y, p.z * s));
   pieza(g, 'manubrio', tubo([...lado(-1).reverse(), enBar(0, 0, 0), ...lado(1)], 0.0125, 14, 5), mat.negroBrillo);
@@ -190,6 +225,7 @@ export function crearMandos(g: THREE.Group, mat: Materiales) {
   });
   crearBomba(g, mat, tornillos);
   crearReguladorEmbrague(g, mat);
+  crearSoporteCelular(g, mat, tornillos);
   pernos(g, 'tornillos_mandos', tornillos, mat.acero, 0.0028, 'allen');
 }
 export const ORIGEN_ESPEJO = (s: Lado) => pPuno(s, 0.218, 0.019, 0.024);

@@ -18,8 +18,10 @@ export function crearMaterialesMotor(mat: Materiales) {
     motor: Object.assign(mat.motor.clone(), { color: new THREE.Color(0x16171a), metalness: 0.35, roughness: 0.42, bumpScale: 0.3 }),
     /** Tapas laterales: negro satinado algo mas oscuro y brillante que el carter. */
     tapa: new THREE.MeshPhysicalMaterial({ color: 0x08090a, roughness: 0.4, specularIntensity: 0.5, clearcoat: 1, clearcoatRoughness: 0.09 }),
-    /** Aluminio pintado negro satinado: aletas y tapas. */
-    satin: new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.33, metalness: 0.5 }),
+    /** Fundición del cárter: gris muy oscuro y mate, distinta del negro de las tapas. */
+    carter: Object.assign(mat.motor.clone(), { color: new THREE.Color(0x292929), metalness: 0.3, roughness: 0.55, bumpScale: 0.35 }),
+    /** Pintura negra mate de las aletas: solo brilla su canto fresado. */
+    aleta: new THREE.MeshStandardMaterial({ color: 0x0f1011, roughness: 0.72, metalness: 0.05 }),
     /** Plastico negro del cubrecarter. */
     protector: new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.46, metalness: 0.1 }),
     /** Pintura termica del escape. */
@@ -27,11 +29,13 @@ export function crearMaterialesMotor(mat: Materiales) {
     /** Protectores del escape: acero satinado claro. */
     acerado: new THREE.MeshStandardMaterial({ color: 0xbdc0c3, roughness: 0.42, metalness: 0.5 }),
     /** Palancas forjadas: negro satinado. */
-    forja: new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.36, metalness: 0.5 }),
+    forja: new THREE.MeshStandardMaterial({ color: 0x212121, roughness: 0.36, metalness: 0.5 }),
     /** Canto fresado de las aletas. */
-    canto: new THREE.MeshStandardMaterial({ color: 0xe2e4e6, roughness: 0.4, metalness: 0.6 }),
+    canto: new THREE.MeshStandardMaterial({ color: 0xc6c7c8, roughness: 0.45, metalness: 0.5 }),
     /** Carcasa del motor de partida: gris oscuro satinado. */
-    partida: new THREE.MeshStandardMaterial({ color: 0x666d73, roughness: 0.42, metalness: 0.6 }),
+    partida: new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.6, metalness: 0.35 }),
+    /** Zamak envejecido del carburador. */
+    zamak: new THREE.MeshStandardMaterial({ color: 0x363636, roughness: 0.52, metalness: 0.45 }),
   };
 }
 export type MaterialesMotor = ReturnType<typeof crearMaterialesMotor>;

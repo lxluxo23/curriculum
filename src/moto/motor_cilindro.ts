@@ -7,23 +7,27 @@ import type { Tornilleria, MaterialesMotor, V2 } from './motor_util';
 
 const INCLINACION = -0.2;
 const BASE_CILINDRO = pt(317, 214);
+/** Tacos verticales entre las aletas de la izquierda (x local). */
+const TACOS = [-0.037, 0.026];
 /** Punto local del cilindro -> coordenadas de la moto. */
 export const delCilindro = (x: number, y: number, z: number) => V(x, y, z).applyAxisAngle(EJE_Z, INCLINACION).add(BASE_CILINDRO);
 
-/** Canto mecanizado de una aleta: faja de aluminio desnudo que forra solo el borde (sin sombras: es mas fina que su resolucion). */
-function filo(f: THREE.Shape, y: number) {
-  const p = f.getPoints(4);
-  const [pos, nor]: number[][] = [[], []];
-  p.forEach((a, i) => {
-    const b = p[(i + 1) % p.length];
-    const l = a.distanceTo(b);
-    if (l < 1e-7) return;
-    const [nx, nz] = [(b.y - a.y) / l, (b.x - a.x) / l];
-    const v = (q: THREE.Vector2, h: number) => [q.x + nx * 0.0003, y + h, -q.y + nz * 0.0003];
-    for (const q of [v(a, 0.0006), v(b, 0.0006), v(b, 0.0029), v(a, 0.0006), v(b, 0.0029), v(a, 0.0029)]) { pos.push(...q); nor.push(nx, 0, nz); }
+type Tramo = [x0: number, x1: number];
+/** Canto mecanizado de una aleta: tramos finos de aluminio desnudo, de puntas afiladas, solo en la cara lateral `z`. */
+function filo(tramos: Tramo[], y: number, z: number) {
+  const s = Math.sign(z);
+  const pos = tramos.flatMap(([a, b]) => {
+    const p = [[a, 0.0017], [a + 0.003, 0.0008], [b - 0.003, 0.0008], [b, 0.0017], [b - 0.003, 0.0026], [a + 0.003, 0.0026]].map(([x, h]) => [x, y + h, z + s * 0.0003]);
+    return [1, 2, 3, 4].flatMap((k) => (s > 0 ? [p[0], p[k], p[k + 1]] : [p[0], p[k + 1], p[k]]).flat());
   });
+  const nor = pos.map((_, k) => (k % 3 === 2 ? s : 0));
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
 }
+/** Los filos son más finos que la resolución de la sombra. */
+const ponerFilos = (cil: THREE.Group, nombre: string, mat: THREE.Material, geos: THREE.BufferGeometry[]) => {
+  const malla = fundir(cil, nombre, mat, geos);
+  malla.castShadow = malla.receiveShadow = false;
+};
 
 export function crearCilindro(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
   const cil = new THREE.Group();
@@ -33,22 +37,23 @@ export function crearCilindro(g: THREE.Group, mat: MaterialesMotor, tor: Tornill
   g.add(cil);
 
   // Camisa con aletas delgadas y aire real entre ellas
-  const planta = formaRect(0.128, 0.142, 0.024);
+  const planta = formaRect(0.128, 0.142, 0.013);
   const alturas = Array.from({ length: 8 }, (_, i) => 0.0285 + i * 0.011);
   const aletas = alturas.map((y) => losa(planta, y, y + 0.0034, { bisel: 0.0004, segmentos: 1, curva: 4 }));
   fundir(cil, 'camisa', mat.motor, [
     losa(formaRect(0.112, 0.126, 0.02), -0.03, 0.0215, { bisel: 0.003 }),
     giro([[0, 0.015], [0.049, 0.015], [0.049, 0.13], [0, 0.13]], V(0, 0, 0), EJE_Y, 48),
-    // Tunel de la cadena de distribucion (izquierda), oculto entre las aletas, y dos refuerzos cortos que las unen
+    // Tunel de la cadena de distribucion (izquierda), oculto entre las aletas, y dos tacos a ras que cortan las de abajo
     losa(formaRect(0.07, 0.028, 0.009, 0, 0.0515), 0.012, 0.192, { bisel: 0.002 }),
-    ...[-0.024, 0.026].map((x) => cajaRedonda(0.012, 0.05, 0.012, 0.002, 1).translate(x, 0.066, -0.0635)),
+    ...TACOS.map((x) => cajaRedonda(0.011, 0.0455, 0.014, 0.0012, 1).translate(x, 0.0607, -0.0643)),
     // Columnas de los esparragos
     ...[-1, 1].flatMap((x) => [-1, 1].map((z) => vastago(V(x * 0.046, 0.012, z * 0.05), V(x * 0.046, 0.186, z * 0.05), 0.0088, 16))),
   ]);
-  fundir(cil, 'aletas_cilindro', mat.satin, aletas);
-  const cantos = fundir(cil, 'aletas_cilindro_canto', mat.canto, alturas.map((y) => filo(planta, y)));
-  cantos.castShadow = cantos.receiveShadow = false;
-  fundir(cil, 'juntas_cilindro', mat.aluminio, [
+  fundir(cil, 'aletas_cilindro', mat.aleta, aletas);
+  const entero: Tramo = [-0.051, 0.051];
+  const cortado: Tramo[] = [[-0.051, TACOS[0] - 0.007], [TACOS[0] + 0.007, TACOS[1] - 0.007], [TACOS[1] + 0.007, 0.051]];
+  ponerFilos(cil, 'aletas_cilindro_canto', mat.canto, alturas.flatMap((y, i) => [filo([entero], y, 0.071), filo(i > 0 && i < 5 ? cortado : [entero], y, -0.071)]));
+  fundir(cil, 'juntas_cilindro', mat.cable, [
     losa(formaRect(0.1135, 0.1275, 0.02), 0.0205, 0.0232, { bisel: 0 }),
     losa(formaRect(0.108, 0.1, 0.018), 0.1155, 0.1172, { bisel: 0 }),
   ]);
@@ -59,7 +64,7 @@ export function crearCilindro(g: THREE.Group, mat: MaterialesMotor, tor: Tornill
   // Tensor de la cadena, detras del cilindro
   const eje = EJE_X.clone().negate();
   const tensor = V(-0.052, 0.078, -0.052);
-  fundir(cil, 'tensor_distribucion', mat.aluminio, [
+  fundir(cil, 'tensor_distribucion', mat.partida, [
     relieve(formaRect(0.03, 0.03, 0.006), 0, 0.022, { bisel: 0.0015 }).rotateY(-Math.PI / 2).translate(tensor.x, tensor.y, tensor.z),
     giro([[0, 0.02], [0.0105, 0.02], [0.0105, 0.03], [0.009, 0.0315], [0, 0.0315]], tensor, eje, 20),
     giro([[0, 0.03], [0.0072, 0.03], [0.0072, 0.037], [0.006, 0.0385], [0, 0.0385]], tensor, eje, 6),
@@ -71,11 +76,26 @@ export function crearCilindro(g: THREE.Group, mat: MaterialesMotor, tor: Tornill
 function crearCulata(cil: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
   // Las aletas de la culata se abren a la derecha para dar paso a la bujia (y va como -z)
   const conMuesca: V2[] = [[-0.079, 0.076], [-0.079, -0.076], [-0.031, -0.076], [-0.021, -0.046], [0.027, -0.046], [0.037, -0.076], [0.079, -0.076], [0.079, 0.076]];
-  const f = forma(conMuesca, [0.026, 0.026, 0.004, 0.012, 0.012, 0.004, 0.026, 0.026]) as THREE.Shape;
+  const f = forma(conMuesca, [0.018, 0.018, 0.004, 0.012, 0.012, 0.004, 0.018, 0.018]) as THREE.Shape;
   const alturas = Array.from({ length: 6 }, (_, i) => 0.1185 + i * 0.0114);
-  fundir(cil, 'aletas_culata', mat.satin, alturas.map((y) => losa(f, y, y + 0.0034, { bisel: 0.0004, segmentos: 1, curva: 4 })));
-  const cantos = fundir(cil, 'aletas_culata_canto', mat.canto, alturas.map((y) => filo(f, y)));
-  cantos.castShadow = cantos.receiveShadow = false;
+  fundir(cil, 'aletas_culata', mat.aleta, alturas.map((y) => losa(f, y, y + 0.0034, { bisel: 0.0004, segmentos: 1, curva: 4 })));
+  // Tapa lateral de media luna (izquierda): interrumpe las aletas de arriba y las deja en tramos cada vez más cortos
+  const luna = { x: 0.002, y: 0.189, r: 0.043 };
+  ponerFilos(cil, 'aletas_culata_canto', mat.canto, alturas.flatMap((y, i) => {
+    const corte = Math.sqrt(Math.max(0, luna.r ** 2 - (luna.y - y - 0.0017) ** 2)) + 0.004;
+    return [
+      filo([[-0.062, -0.036], [0.042, 0.062]], y, 0.076),
+      filo(i < 3 ? [[-0.062, 0.062]] : [[-0.062, luna.x - corte], [luna.x + corte, 0.062]], y, -0.076),
+    ];
+  }));
+  const borde = Array.from({ length: 21 }, (_, i) => { const a = Math.PI * (1 + i / 20); return new THREE.Vector2(luna.x + Math.cos(a) * luna.r, luna.y + Math.sin(a) * luna.r); });
+  const orejas = [-1, 1].map((s) => V(luna.x + s * 0.04, 0.176, 0)).concat(V(luna.x, 0.1475, 0));
+  fundir(cil, 'culata_tapa_lateral', mat.motor, [
+    relieve(new THREE.Shape(borde), -0.045, -0.0785, { bisel: 0.002, segmentos: 2 }),
+    relieve(formaRect(0.06, 0.014, 0.004, luna.x, 0.181), -0.075, -0.0808, { bisel: 0.0015, segmentos: 1 }),
+    ...orejas.map((p) => vastago(p.clone().setZ(-0.045), p.clone().setZ(-0.0792), 0.0078, 16)),
+  ]);
+  tor.poner(cil, orejas.map((p) => ({ pos: p.clone().setZ(-0.08), normal: V(0, 0, -1) })), mat.acero, 0.005);
   fundir(cil, 'culata', mat.motor, [
     losa(formaRect(0.1, 0.092, 0.016), 0.112, 0.19, { bisel: 0.002 }),
     // Puertos de escape (adelante) y admision (atras)

@@ -106,5 +106,5 @@ function mangueraFreno(g: THREE.Group, mat: MaterialesChasis) {
   }
   juntar(g, 'collar_manguera', collares, mat.goma);
   juntar(g, 'abrazadera_manguera', soportes, mat.basculante);
-  pernos(g, 'tornillo_abrazadera', tornillos, mat.acero, 0.0042);
+  pernos(g, 'tornillo_abrazadera', tornillos, mat.acero, 0.005);
 }

@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { AVANCE_TIJAS, EJE_DEL, Z_BARRA, ambosLados, barra, cajaRedonda, enHorquilla, pernos, pieza } from './base';
 import type { Lado, Perno, Px } from './base';
 import type { Materiales } from './materiales';
-import { DIR_ARRIBA, DIR_FRENTE, RETRASO, V, barrido, enMarco, enPata, fundir, placaTendida, revolucion } from './direccion_comun';
+import { DIR_ARRIBA, DIR_FRENTE, RETRASO, V, barrido, enMarco, enPata, forma, fundir, placaTendida, redondear, revolucion } from './direccion_comun';
 import { cascaron, densificar } from './frontal_formas';
+import { lienzo } from './texturas';
 
 const T_TIJA = { inferior: 0.592, superior: 0.768 };
 
@@ -160,28 +161,72 @@ export function crearHorquilla(g: THREE.Group, mat: Materiales) {
     revolucion([[0, 0.783], [0.0165, 0.783], [0.0165, 0.7935], [0.0148, 0.7955], [0.0085, 0.7955], [0.0085, 0.79], [0, 0.79]], 6),
   ]), 0, AVANCE_TIJAS), mat.zinc);
   crearChapa(g, mat);
+  crearTorre(g, mat);
 }
 
-/** Chapa de contacto delante del manubrio y bloque unico de las torres, con cuatro pernos claros. */
-function crearChapa(g: THREE.Group, mat: Materiales) {
-  const atras = -0.024;
-  pieza(g, 'chapa_contacto', enMarco(revolucion([[0, 0.75], [0.0185, 0.75], [0.0195, 0.752], [0.0195, 0.792], [0.018, 0.7945], [0.0135, 0.7945], [0.0125, 0.7925], [0, 0.7925]], 28), 0, atras), mat.negroMate);
-  pieza(g, 'chapa_cilindro', enMarco(fundir([
-    revolucion([[0, 0.785], [0.0115, 0.785], [0.0115, 0.7945], [0.0105, 0.7955], [0.0062, 0.7955], [0.0058, 0.7942], [0, 0.7942]], 24),
-    cajaRedonda(0.0085, 0.0016, 0.0018, 0.0005, 1).translate(0, 0.7946, 0),
-  ]), 0, atras), mat.acero);
-  const lista: Perno[] = [];
-  const bloque: THREE.BufferGeometry[] = [
-    enMarco(cajaRedonda(0.05, 0.036, 0.122, 0.006, 2), 0.798, 0.03),
-    enMarco(cajaRedonda(0.046, 0.034, 0.118, 0.006, 2), 0.829, 0.03),
-    enMarco(cajaRedonda(0.047, 0.016, 0.119, 0.005, 2), 0.8525, 0.03),
-    enMarco(cajaRedonda(0.038, 0.017, 0.07, 0.005, 2), 0.8705, 0.03),
-  ];
-  ambosLados((s) => {
-    const z = s * 0.044;
-    bloque.push(enMarco(cajaRedonda(0.05, 0.0185, 0.031, 0.006, 2), 0.872, 0.03, z));
-    for (const d of [-0.0165, 0.0165]) lista.push({ pos: enHorquilla(0.8818, 0.03 + d, z), normal: DIR_ARRIBA });
+/** Marcas alrededor del cilindro de contacto: posiciones arriba y a la izquierda, letrero abajo. */
+const texturaChapa = () => lienzo(512, 512, (c, w, h) => {
+  c.fillStyle = '#4a4e52';
+  c.fillRect(0, 0, w, h);
+  c.translate(w / 2, h / 2);
+  c.fillStyle = c.strokeStyle = '#e4e7ea';
+  c.lineWidth = 7;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = '700 50px Arial, sans-serif';
+  [...'IGNITION'].forEach((l, i) => {
+    c.save();
+    c.rotate(0.98 - i * 0.28);
+    c.fillText(l, 0, 211);
+    c.restore();
   });
-  pieza(g, 'torre_manubrio', fundir(bloque), mat.negroMate);
-  pernos(g, 'pernos_torres', lista, mat.acero, 0.0058, 'allen');
+  for (const [giro, t] of [[-0.05, 'ON'], [-0.85, 'OFF'], [-1.65, 'LOCK']] as const) {
+    c.save();
+    c.rotate(giro);
+    c.fillText(t, 0, -208);
+    c.restore();
+  }
+});
+
+/** Chapa de contacto entre el tablero y el manubrio: cuerpo y aro negros, disco con marcas y cilindro ranurado. */
+function crearChapa(g: THREE.Group, mat: Materiales) {
+  const atras = -0.007;
+  const T = 0.858;
+  pieza(g, 'chapa_contacto', enMarco(revolucion([
+    [0, 0.775], [0.0165, 0.775], [0.0165, T - 0.024], [0.0188, T - 0.021], [0.0195, T - 0.018], [0.0195, T - 0.004], [0.0188, T - 0.0015], [0.0162, T], [0.0142, T], [0.0134, T - 0.0025], [0, T - 0.0025],
+  ], 36), 0, atras), mat.negroMate);
+  const marcas = texturaChapa();
+  pieza(g, 'chapa_marcas', enMarco(new THREE.CircleGeometry(0.0134, 32).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), T - 0.0022, atras),
+    new THREE.MeshStandardMaterial({ color: marcas ? 0xffffff : 0x4a4e52, map: marcas, roughness: 0.5, metalness: 0.3 }));
+  pieza(g, 'chapa_cilindro', enMarco(revolucion([[0, T - 0.006], [0.0084, T - 0.006], [0.0084, T - 0.001], [0.0077, T - 0.0002], [0.0066, T - 0.0002], [0.0062, T - 0.0009], [0, T - 0.0009]], 28), 0, atras), mat.aluminio);
+  pieza(g, 'chapa_ranura', enMarco(cajaRedonda(0.0016, 0.0012, 0.0082, 0.0004, 1), T - 0.0008, atras), mat.cable);
+}
+
+/** Torre común del manubrio y dos bridas ovaladas, cada una con un perno delante y otro detrás del tubo. */
+function crearTorre(g: THREE.Group, mat: Materiales) {
+  const ATRAS = 0.03;
+  const Z = 0.044;
+  // Contornos en planta: x hacia adelante, y a lo ancho
+  const ovalo = (largo: number, ancho: number) => {
+    const [l, r] = [largo / 2, ancho / 2];
+    return forma(redondear([[l, -r * 0.42], [l, r * 0.42], [l * 0.6, r * 0.93], [0, r], [-l * 0.6, r * 0.93], [-l, r * 0.42], [-l, -r * 0.42], [-l * 0.6, -r * 0.93], [0, -r], [l * 0.6, -r * 0.93]], 0.008, 3));
+  };
+  const puente = () => forma(redondear([[0.0145, -0.014], [0.0145, 0.014], [0.022, 0.034], [0.022, 0.044], [-0.022, 0.044], [-0.022, 0.034], [-0.0155, 0.014], [-0.0155, -0.014], [-0.022, -0.034], [-0.022, -0.044], [0.022, -0.044], [0.022, -0.034]], 0.006, 2));
+  // Tapa del puente con un bolsillo de cinco lados junto a cada brida
+  const tapa = puente();
+  for (const s of [1, -1]) {
+    tapa.holes.push(new THREE.Path([[0.0115, 0.0285], [0.0065, 0.022], [-0.0065, 0.022], [-0.0115, 0.0285], [-0.0115, 0.036], [0.0115, 0.036]].map(([x, z]) => new THREE.Vector2(x, z * s))));
+  }
+  const torre = [enMarco(placaTendida(puente(), 0.0375, 0.002), 0.85675, ATRAS), enMarco(placaTendida(tapa, 0.0045, 0.0008), 0.8765, ATRAS)];
+  const bridas: THREE.BufferGeometry[] = [];
+  const lista: Perno[] = [];
+  ambosLados((s) => {
+    // Pata sobre la tija, media brida de abajo y tapa ovalada separada por una rendija
+    torre.push(enMarco(placaTendida(ovalo(0.042, 0.026), 0.068, 0.002), 0.812, ATRAS, s * Z), enMarco(placaTendida(ovalo(0.056, 0.026), 0.024, 0.002), 0.849, ATRAS, s * Z));
+    bridas.push(enMarco(placaTendida(ovalo(0.058, 0.027), 0.0215, 0.0028), 0.87325, ATRAS, s * Z));
+    for (const d of [-0.0185, 0.0185]) lista.push({ pos: enHorquilla(0.8835, ATRAS + d, s * Z), normal: DIR_ARRIBA });
+  });
+  pieza(g, 'torre_manubrio', fundir(torre), mat.negroMate);
+  pieza(g, 'bridas_manubrio', fundir(bridas), mat.negroMate);
+  pernos(g, 'pernos_torres', lista, mat.acero, 0.0056, 'allen');
 }

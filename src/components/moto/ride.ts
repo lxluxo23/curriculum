@@ -244,7 +244,7 @@ export async function createRide(canvas: HTMLCanvasElement, still: boolean, canc
   });
   const standTop = pt(264.5, 250, -0.1235);
   const standFoot = pt(252.5, 318.3, -0.285);
-  const stand = hinge(moto, standTop, ['pata_lateral', 'pata_base', 'pata_taco', 'pata_resorte']);
+  const stand = hinge(moto, standTop, ['pata_lateral', 'pata_base', 'perno_orejeta', 'pata_resorte']);
   const leg = standFoot.clone().sub(standTop).normalize();
   const standAxis = leg.clone().cross(new THREE.Vector3(1, 0, 0)).normalize();
 

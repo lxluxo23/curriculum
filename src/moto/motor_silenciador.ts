@@ -15,7 +15,10 @@ const en = (s: number, v: number, w: number) => FRENTE.clone().addScaledVector(A
 
 /** Seccion poligonal unitaria [w, v]; el lado exterior es una sola faceta grande con chaflanes. */
 const SECCION: V2[] = [[0.35, 1], [0.94, 0.48], [1, -0.12], [0.8, -0.64], [0.28, -1], [-0.45, -1], [-0.96, -0.5], [-0.96, 0.5], [-0.45, 1]];
-const CONTORNO = puntosDe(forma(SECCION, 0.11), 3);
+const CONTORNO = puntosDe(forma(SECCION, 0.11), 5);
+/** Sección de la tapa, con los mismos vértices: costado interior recto y un solo vértice hacia afuera. */
+const SECCION_TAPA: V2[] = [[0.12, 1], [0.6, 0.62], [1, 0.16], [0.7, -0.5], [0.3, -1], [-0.42, -1], [-0.92, -0.7], [-0.86, 0.45], [-0.45, 1]];
+const CONTORNO_TAPA = puntosDe(forma(SECCION_TAPA, 0.3), 5);
 /** Semialto y semiancho a lo largo del cuerpo: [s, alto, ancho]. */
 const CUERPO: [number, number, number][] = [[-0.052, 0.022, 0.022], [0, 0.034, 0.034], [0.03, 0.047, 0.044], [0.082, 0.059, 0.05], [0.483, 0.067, 0.053]];
 
@@ -33,26 +36,25 @@ const lateral = (t: number) => {
   }
   return 0.3;
 };
-const anillo = (s: number, alto: number, ancho: number, inclina = 0, v0 = 0) => CONTORNO.map(([w, v]) => en(s + v * alto * inclina, v * alto + v0, w * ancho));
+const anillo = (s: number, alto: number, ancho: number, inclina = 0, contorno = CONTORNO) => contorno.map(([w, v]) => en(s + v * alto * inclina, v * alto, w * ancho));
 const cuerpo = (anillos: THREE.Vector3[][], pliegue = 0.3) => suavizar(loft(anillos), pliegue);
 
 export function crearSilenciador(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
   const redondo = (s: number, r: number) => CONTORNO.map(([w, v]) => { const l = Math.hypot(w, v); return en(s, (v / l) * r, (w / l) * r); });
   pieza(g, 'silenciador', cuerpo([redondo(CUERPO[0][0], 0.022), ...CUERPO.slice(1).map(([s, a, b]) => anillo(s, a, b))]), mat.termico);
 
-  // Punta: capuchon satinado con la boca cortada casi vertical y el fondo hundido
+  // Punta: tapa de aluminio mate casi cerrada, cortada casi vertical y con el centro hundido
   const T = Math.tan(ANGULO);
+  const tapa = (s: number, k: number, inclina = T) => anillo(s, 0.071 * k, 0.057 * k, inclina, CONTORNO_TAPA);
   pieza(g, 'silenciador_tapa', cuerpo([
-    anillo(0.475, 0.066, 0.052), anillo(0.4755, 0.0705, 0.0565), anillo(0.487, 0.071, 0.057, 0.05), anillo(0.508, 0.066, 0.053, T * 0.6),
-    anillo(0.531, 0.056, 0.0445, T), anillo(0.5335, 0.0535, 0.042, T), anillo(0.5325, 0.0505, 0.0395, T), anillo(0.522, 0.0495, 0.0385, T),
-  ]), mat.acerado);
-  const fondo = (r: number) => anillo(0.5235, 0.0495 * r, 0.0385 * r, T);
-  pieza(g, 'silenciador_fondo', cuerpo([anillo(0.519, 0.049, 0.038, T), fondo(0.995)]), mat.satin);
-  // Salida redonda, corrida hacia la rueda y algo mas abajo del centro
-  const salida = en(0.508, -0.012, -0.007);
+    anillo(0.475, 0.066, 0.052), anillo(0.4755, 0.0705, 0.0565), anillo(0.487, 0.071, 0.057, 0.05), tapa(0.512, 0.985, T * 0.6),
+    tapa(0.526, 0.94), tapa(0.5325, 0.885), tapa(0.5345, 0.83), tapa(0.533, 0.785), tapa(0.527, 0.745), tapa(0.516, 0.7, T * 0.9), tapa(0.509, 0.63, T * 0.8), tapa(0.506, 0.5, T * 0.7),
+  ], 0.6), new THREE.MeshStandardMaterial({ color: 0x858382, roughness: 0.72, metalness: 0.3 }));
+  // Salida redonda chica, algo hacia la rueda y más abajo del centro
+  const salida = en(0.494, -0.007, -0.006);
   const dirSalida = V(-1, 0.06, 0);
-  fundir(g, 'silenciador_salida', mat.termico, [giro([[0.0205, 0], [0.0245, 0], [0.0245, 0.0265], [0.0238, 0.0275], [0.0215, 0.0275], [0.0205, 0.0265], [0.0205, 0]], salida, dirSalida, 36)]);
-  pieza(g, 'silenciador_boca', giro([[0, 0], [0.0215, 0], [0.0215, 0.0125], [0, 0.0125]], salida, dirSalida, 24), new THREE.MeshStandardMaterial({ color: 0x020202, roughness: 1 }));
+  fundir(g, 'silenciador_salida', mat.termico, [giro([[0.0135, 0], [0.0168, 0], [0.0168, 0.0225], [0.0161, 0.0235], [0.0142, 0.0235], [0.0135, 0.0225], [0.0135, 0]], salida, dirSalida, 32)]);
+  pieza(g, 'silenciador_boca', giro([[0, 0], [0.0145, 0], [0.0145, 0.0135], [0, 0.0135]], salida, dirSalida, 24), new THREE.MeshStandardMaterial({ color: 0x020202, roughness: 1 }));
 
   // Placa exterior: sigue las facetas del cuerpo, separada 3 mm
   // (se promedia en una ventana de 2 cm: los pliegues de la chapa quedan redondeados)

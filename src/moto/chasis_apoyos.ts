@@ -102,16 +102,24 @@ function pataLateral(g: THREE.Group, mat: MaterialesChasis) {
   const fondo = dir.clone().cross(ancho);
   const largo = a.distanceTo(b);
   const en = (t: number) => a.clone().addScaledVector(dir, t * largo);
+  const N = fondo.clone().multiplyScalar(fondo.z < 0 ? 1 : -1);
+  const atras = ancho.clone().negate();
+  const enPie = (x: number, z: number) => en(0.91).addScaledVector(atras, x).addScaledVector(N, z);
   // De pletina a tubo: [t, medio ancho, medio espesor]
-  const anillos = ([[-0.055, 0.009, 0.0035], [-0.045, 0.0145, 0.0055], [0, 0.0175, 0.006], [0.09, 0.0165, 0.0065], [0.2, 0.012, 0.0095], [0.3, 0.0108, 0.0105], [0.65, 0.0104, 0.0104], [1, 0.0104, 0.0104]] as const)
+  const anillos = ([[-0.055, 0.009, 0.0035], [-0.045, 0.0145, 0.0055], [0, 0.0175, 0.006], [0.09, 0.0165, 0.0065], [0.2, 0.012, 0.0095], [0.3, 0.0108, 0.0105], [0.65, 0.0104, 0.0104], [1.015, 0.0104, 0.0104]] as const)
     .map(([t, u, w]) => Array.from({ length: 8 }, (_, i) => {
       const k = (i / 8) * Math.PI * 2;
       return en(t).addScaledVector(ancho, Math.cos(k) * u).addScaledVector(fondo, Math.sin(k) * w);
     }));
-  const pata = [loftSuave(anillos, 3, 2, 0.6), barra(en(0.86), en(0.86).add(V(-0.03, 0.004, -0.004)), 0.0055)];
-  juntar(g, 'pata_lateral', pata, mat.basculante);
+  juntar(g, 'pata_lateral', [
+    loftSuave(anillos, 3, 2, 0.6),
+    // Orejeta doblada para accionarla con el pie, apernada a una lengüeta corta
+    cajaRedonda(0.03, 0.03, 0.005, 0.002, 1).applyMatrix4(base3(enPie(0.02, 0), atras, dir)),
+    cajaRedonda(0.028, 0.034, 0.004, 0.0018, 1).applyMatrix4(base3(enPie(0.026, 0.0043), atras, dir)),
+    cajaRedonda(0.004, 0.034, 0.02, 0.0018, 1).applyMatrix4(base3(enPie(0.038, 0.0122), atras, dir)),
+  ], mat.basculante);
+  pernos(g, 'perno_orejeta', [{ pos: enPie(0.024, 0.0066), normal: N }], mat.acero, 0.0052);
   // Soporte soldado a la cuna, con oreja doblada para el resorte
-  const N = fondo.clone().multiplyScalar(fondo.z < 0 ? 1 : -1);
   juntar(g, 'pata_soporte', [
     chapa([[258, 244.5], [270, 244.5], [273.5, 251], [269.5, 257.5], [259.5, 257.5], [256, 251]], -0.108, -0.1175, { radio: 0.009 }),
     buje(a.clone().addScaledVector(N, -0.012), a, 0.0115),
@@ -119,20 +127,18 @@ function pataLateral(g: THREE.Group, mat: MaterialesChasis) {
     barra(en(0.33), en(0.33).addScaledVector(ancho, 0.0165).addScaledVector(N, 0.004), 0.003),
   ], mat.chasis);
   pernos(g, 'perno_pata', [{ pos: a.clone().addScaledVector(N, 0.0085), normal: N }], mat.acero, 0.0092);
-  // Doble resorte de retorno con ganchos
+  // Resorte de retorno oxidado, de espiras casi juntas, con ganchos
   const [r0, r1] = [pt(270.3, 248.1, -0.134), en(0.33).addScaledVector(ancho, 0.0145).addScaledVector(N, 0.0035)];
   const enR = (t: number) => r0.clone().lerp(r1, t);
   juntar(g, 'pata_resorte', [
-    espiral(enR(0.16), enR(0.84), 0.0058, 0.0013, 14, { porVuelta: 8, caras: 4 }),
-    tubo([enR(-0.01), enR(0.08), enR(0.17).addScaledVector(ancho, 0.0056)], 0.0013, 4, 5),
-    tubo([enR(1.01), enR(0.92), enR(0.83).addScaledVector(ancho, 0.0056)], 0.0013, 4, 5),
-  ], mat.zinc);
-  // Zapata forjada, apoyada plana en el suelo, y taco para accionarla
+    espiral(enR(0.16), enR(0.84), 0.0068, 0.0016, 17, { porVuelta: 8, caras: 4 }),
+    tubo([enR(-0.01), enR(0.08), enR(0.17).addScaledVector(ancho, 0.0066)], 0.0016, 4, 5),
+    tubo([enR(1.01), enR(0.92), enR(0.83).addScaledVector(ancho, 0.0066)], 0.0016, 4, 5),
+  ], mat.oxido);
+  // Placa ovalada de canto levantado, plana en el suelo y más larga hacia adelante
   const pie = b.clone().setY(0);
-  const zapata = revolucion([[0, 0], [0.027, 0], [0.029, 0.0015], [0.029, 0.005], [0.024, 0.0075], [0.0125, 0.0125], [0, 0.0135]], 22).scale(1.12, 1, 0.8);
-  pieza(g, 'pata_base', zapata.translate(pie.x, 0, pie.z), mat.basculante);
-  const t = en(0.86).add(V(-0.026, 0.0035, -0.0035));
-  pieza(g, 'pata_taco', cajaRedonda(0.013, 0.028, 0.02, 0.004, 1).translate(t.x, t.y, t.z), mat.goma);
+  const zapata = revolucion([[0, 0], [0.027, 0], [0.0295, 0.002], [0.0295, 0.0075], [0.028, 0.0085], [0.0262, 0.0075], [0.025, 0.004], [0, 0.006]], 28).scale(1.3, 1, 0.85);
+  pieza(g, 'pata_base', zapata.translate(pie.x + 0.012, 0, pie.z), mat.negroMate);
 }
 
 /** Bomba del freno trasero junto al posapie derecho, con deposito remoto y palanca del pedal. */

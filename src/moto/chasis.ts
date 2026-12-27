@@ -23,7 +23,8 @@ function materialesChasis(mat: Materiales) {
     anodizado: m(0x2a2d33, 0.28, 0.8),
     fundido: m(0x74787e, 0.45, 0.75),
     estribo: m(0x9a9ea4, 0.38, 0.85),
-    pletina: m(0xc9ccd0, 0.42, 0.7),
+    pletina: m(0xd8d3ae, 0.42, 0.7), // zincado amarillo pálido
+    oxido: m(0x37302a, 0.68, 0.4),
     bicromato: m(0xd2bd7c, 0.36, 0.8),
     deposito: new THREE.MeshPhysicalMaterial({ color: 0xd4d2c2, roughness: 0.28, clearcoat: 0.6 }),
   };

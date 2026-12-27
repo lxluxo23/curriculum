@@ -22,7 +22,7 @@ function crearBencina(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleria) {
 
   // Manguera gruesa directa al carburador
   fundir(g, 'mangueras_bencina', mat.cable, [
-    manguera([grifo.clone().add(V(0.0035, -0.013, 0)), grifo.clone().add(V(0.004, -0.021, 0)), pt(299.4, 170, 0.066), pt(301.4, 176, 0.058), pt(300.4, 181.4, 0.044), pt(297.4, 184.4, 0.031)], 0.0058, 12),
+    manguera([grifo.clone().add(V(0.0035, -0.013, 0)), grifo.clone().add(V(0.004, -0.021, 0)), pt(299.4, 170, 0.066), pt(301.4, 176, 0.058), pt(300.4, 180.6, 0.044), pt(297.4, 183, 0.031)], 0.0058, 12),
   ]);
   fundir(g, 'abrazaderas_bencina', mat.zinc, [aro(grifo.clone().add(V(0.0038, -0.018, 0)), V(0, 1, 0), 0.0059, 0.0009, 18, 5)]);
 }
@@ -56,10 +56,7 @@ function crearRespiraderos(g: THREE.Group, mat: MaterialesMotor, tor: Tornilleri
 function crearRamal(g: THREE.Group, mat: MaterialesMotor) {
   const puntos = [pt(362, 146, -0.022), pt(345, 151, -0.031), pt(325, 154.5, -0.033), pt(306, 159, -0.034), pt(292, 167, -0.05), pt(284, 172, -0.07), pt(276, 178, -0.078), pt(270, 192, -0.08), pt(267, 208, -0.084)];
   const curva = new THREE.CatmullRomCurve3(puntos, false, 'centripetal');
-  fundir(g, 'ramal_electrico', mat.cable, [
-    manguera(puntos, 0.0066, 10),
-    manguera([curva.getPointAt(0.42), pt(306, 166, -0.05), pt(311, 176, -0.075), delCilindro(-0.05, 0.02, -0.078)], 0.0032),
-  ]);
+  fundir(g, 'ramal_electrico', mat.cable, [manguera(puntos, 0.0066, 10)]);
   fundir(g, 'ramal_cintas', mat.negroBrillo, [0.12, 0.27, 0.45, 0.62, 0.78, 0.92].map((t) => aro(curva.getPointAt(t), curva.getTangentAt(t), 0.0068, 0.0013, 18, 5)));
 }
 
