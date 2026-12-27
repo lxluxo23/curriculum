@@ -1,7 +1,8 @@
 // The MRC 300 parked outside the window of the room, on a transparent background.
 // It only draws when something changes, so standing still costs nothing.
 import * as THREE from 'three';
-import { build, createHeadlight, createReflections, PARKED_STEER } from './ride';
+import { loadMoto } from './load';
+import { createHeadlight, createReflections, PARKED_STEER } from './ride';
 
 /** The canvas covers this much of the drawn window, in its own units, and the bike stands here on it. */
 const VIEW = { width: 376, height: 238, x: 164, ground: 210 };
@@ -22,9 +23,9 @@ export interface Parked {
 }
 
 export async function createParked(canvas: HTMLCanvasElement, cancelled: () => boolean): Promise<Parked | null> {
-  // Ask for WebGL first: without it there is no point in building the bike.
+  // Ask for WebGL first: without it there is no point in downloading the bike.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  const moto = await build(cancelled).catch((error: unknown) => {
+  const moto = await loadMoto(cancelled).catch((error: unknown) => {
     renderer.dispose();
     throw error;
   });

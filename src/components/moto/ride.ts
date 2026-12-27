@@ -1,9 +1,10 @@
-// The MRC 300 riding at dusk. The bike itself is generated in src/moto; this file lights it,
+// The MRC 300 riding at dusk. The bike itself comes from load.ts; this file lights it,
 // takes it apart, puts it back together and rides it.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { pasosMoto, type Moto } from '../../moto';
 import { pt } from '../../moto/base';
+import type { Moto } from '../../moto/moto';
+import { loadMoto } from './load';
 import { createRoad, SUNSET } from './road';
 
 const TARGET = new THREE.Vector3(0, 0.7, 0);
@@ -171,25 +172,12 @@ function createSpin(radius: number) {
   return { disc, mat, dispose: () => [geo, mat].forEach((x) => x.dispose()) };
 }
 
-const pause = () => new Promise((resolve) => setTimeout(resolve));
-
-/** Build the bike bit by bit, letting the page breathe in between. */
-export async function build(cancelled: () => boolean): Promise<Moto | null> {
-  const steps = pasosMoto();
-  for (;;) {
-    await pause();
-    if (cancelled()) return null;
-    const step = steps.next();
-    if (step.done) return step.value;
-  }
-}
-
 /**
- * Builds the bike and starts the scene on `canvas`. With `still` nothing moves by itself:
+ * Loads the bike and starts the scene on `canvas`. With `still` nothing moves by itself:
  * it only redraws when something changes. Returns null if `cancelled` before it was ready.
  */
 export async function createRide(canvas: HTMLCanvasElement, still: boolean, cancelled: () => boolean): Promise<Ride | null> {
-  const moto = await build(cancelled);
+  const moto = await loadMoto(cancelled);
   if (!moto) return null;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });

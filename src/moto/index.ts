@@ -1,15 +1,18 @@
 /**
- * Ensamblaje de la moto. Cada parte vive en su propio archivo y comparte las medidas de `base.ts`.
+ * Ensamblaje de la moto por código. La página usa el modelo ya exportado (`archivo.ts`); esto queda como
+ * su origen y se vuelve a activar con `DESDE_CODIGO` en `src/components/moto/load.ts`. Cada parte vive en su propio archivo y comparte las medidas de `base.ts`.
  */
 import * as THREE from 'three';
-import { AVANCE_TIJAS, GIRO_MAX, LANZAMIENTO, enHorquilla } from './base';
+import { AVANCE_TIJAS, enHorquilla } from './base';
 import type { OpcionesMoto } from './base';
 import { crearCarroceria } from './carroceria';
 import { crearChasis } from './chasis';
 import { crearDireccion } from './direccion';
 import { crearEquipaje } from './equipaje';
 import { crearFrontal } from './frontal';
-import { crearMateriales, liberarMateriales } from './materiales';
+import { crearMateriales } from './materiales';
+import { conectarMoto } from './moto';
+import type { Moto } from './moto';
 import { crearMotor } from './motor';
 import { crearRuedas } from './ruedas';
 
@@ -17,16 +20,6 @@ export { GIRO_MAX } from './base';
 export type { OpcionesMoto, Variante } from './base';
 
 // ─────────────────────────────────────────────────────────────── Ensamblaje ──
-
-export interface Moto {
-  grupo: THREE.Group;
-  /** Pivote de dirección: horquilla, rueda delantera, manubrio, foco y guardabarros. */
-  direccion: THREE.Group;
-  ruedaDelantera: THREE.Group;
-  ruedaTrasera: THREE.Group;
-  girar: (radianes: number) => void;
-  liberar: () => void;
-}
 
 export function crearMoto(opciones: OpcionesMoto = {}): Moto {
   const pasos = pasosMoto(opciones);
@@ -68,22 +61,7 @@ export function* pasosMoto({ variante = 'roja', giro = 0, maletas = true }: Opci
   direccion.add(tren);
   grupo.add(direccion);
 
-  const ejeDireccion = new THREE.Vector3(-Math.sin(LANZAMIENTO), Math.cos(LANZAMIENTO), 0);
-  const girar = (rad: number) => {
-    direccion.quaternion.setFromAxisAngle(ejeDireccion, THREE.MathUtils.clamp(rad, -GIRO_MAX, GIRO_MAX));
-  };
-  girar(giro);
-
-  const liberar = () => {
-    const usados = new Set<THREE.Material>(Object.values(mat));
-    grupo.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
-        o.geometry.dispose();
-        for (const m of [o.material].flat()) usados.add(m);
-      }
-      if (o instanceof THREE.InstancedMesh) o.dispose();
-    });
-    liberarMateriales(usados);
-  };
-  return { grupo, direccion, ruedaDelantera: ruedas.delantera, ruedaTrasera: ruedas.trasera, girar, liberar };
+  const moto = conectarMoto(grupo, Object.values(mat));
+  moto.girar(giro);
+  return moto;
 }

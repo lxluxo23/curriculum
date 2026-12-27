@@ -22,8 +22,10 @@ habitación están en `src/components/scene/Art.tsx` y su posición en
 `src/components/OffHours.tsx`. Las pistas del casete están en `src/data/music.ts`
 y los mp3 en `public/sounds/matrix/`.
 
-La moto en 3D (estacionada en la ventana, y en grande con el botón «Ver en detalle») no usa ningún archivo de modelo: `src/moto/`
-la genera por código, pieza por pieza, con las medidas en `base.ts`. La ventana, la ruta al
+La moto en 3D (estacionada en la ventana, y en grande con el botón «Ver en detalle») se carga desde
+`src/assets/moto-mrc300.glb`. Ese modelo salió de `src/moto/`, que la arma por código, pieza por pieza, con las medidas en
+`base.ts`; ese camino está desactivado y se enciende con `DESDE_CODIGO` en `src/components/moto/load.ts`. Un cambio en
+el código no se ve en la página hasta volver a exportar el modelo. La ventana, la ruta al
 atardecer y las animaciones están en `src/components/moto/`. El dibujo SVG se ve mientras carga o si no hay WebGL.
 
 Las fotos que salen al tocar un objeto se listan en `src/data/photos.ts` y su
